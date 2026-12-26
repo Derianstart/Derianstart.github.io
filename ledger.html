@@ -202,13 +202,17 @@ $('csv').onclick=()=>{
   const lines=[['Date','Item','Quantity','Money in','Money out','Balance','Currency','Details'],...rows.map(r=>[r.date,r.item,r.qty,r.in,r.out,r.bal,cur,det(r)])];
   give(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'derian-'+y+'.csv');
 };
+const logo=new Image();logo.src='derian-logo.png';
 $('pdf').onclick=()=>{
   if(!window.jspdf){$('msg').textContent='The PDF tool did not load. Check your internet and refresh.';alert($('msg').textContent);return}
   const {y,rows}=statement(),doc=new window.jspdf.jsPDF(),c=cur=='₦'?'NGN ':cur;
   const f=n=>(n<0?'-':'')+c+Math.abs(n).toLocaleString('en',{maximumFractionDigits:2});
-  let h=28;
+  let h=44;
   const line=v=>{if(h>282){doc.addPage();h=20}[14,42,110,140,170].forEach((x,i)=>doc.text(String(v[i]),x,h));h+=7};
-  doc.setFontSize(16);doc.text('Derian statement '+y,14,16);doc.setFontSize(9);
+  doc.setFillColor(11,11,11);doc.rect(0,0,210,34,'F');
+  if(logo.complete&&logo.naturalWidth)doc.addImage(logo,'PNG',168,3,28,28);
+  doc.setTextColor(230,195,92);doc.setFontSize(20);doc.text('DERIAN',14,17);doc.setFontSize(11);doc.text('Statement '+y,14,26);
+  doc.setTextColor(0,0,0);doc.setFontSize(9);
   line(['Date','Item','Money in','Money out','Balance']);
   rows.forEach(r=>{line([r.date,(r.item+' x '+r.qty).slice(0,38),r.in?f(r.in):'',r.out?f(r.out):'',f(r.bal)]);(Array.isArray(r.parts)?r.parts:[]).forEach(x=>line(['',('- '+x.n+' '+f(+x.a)).slice(0,60),'','','']))});
   const i=rows.reduce((a,r)=>a+r.in,0),o=rows.reduce((a,r)=>a+r.out,0);
