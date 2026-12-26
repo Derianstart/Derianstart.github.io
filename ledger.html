@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Derian Ledger</title>
+<meta name="claude:search" content="A simple ledger and profit calculator for small sellers. Record sales and expenses, then see yearly totals, monthly bar charts, best and worst months and top items. Records can be backed up and restored.">
+<style>
+:root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--green:#17704a;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--green:#5fd6a0;--card:#19214a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--green:#5fd6a0;--card:#19214a}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+a{color:var(--ink)}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:.65rem;margin:.25rem 0}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:.6rem;align-items:center;border-bottom:1px solid var(--line);padding:.45rem 0}
+.row button{width:auto}
+.in{color:var(--green)}.out{color:var(--red)}
+.bar{height:.55rem;border-radius:3px;margin:2px 0;background:currentColor}
+@media print{:root{--bg:#fff;--ink:#000;--line:#bbb;--card:#fff;--red:#900;--green:#060}input,select,button,a,label,#list,#msg{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Derian home</a></p>
+<h1>Your ledger</h1>
+<p><a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
+<label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
+<select id="type" aria-label="Type"><option value="in">Sale (money in)</option><option value="out">Expense (money out)</option></select>
+<input id="date" type="date" aria-label="Date">
+<input id="item" placeholder="Item, e.g. candles or wax" aria-label="Item">
+<input id="qty" type="number" min="1" value="1" aria-label="Quantity" inputmode="numeric">
+<input id="price" type="number" min="0" step="0.01" placeholder="Price for one" aria-label="Price for one" inputmode="decimal">
+<button class="go" id="add">Save</button>
+<p id="msg" role="status"></p>
+
+<h2>Your year</h2>
+<select id="year" aria-label="Year"></select>
+<div id="totals"></div>
+<h2 id="chart-h">Month by month</h2>
+<p><span class="in">■ Sales</span> &nbsp; <span class="out">■ Expenses</span></p>
+<div id="chart"></div>
+<h2>What stands out</h2>
+<div id="notes"></div>
+<h2>Records</h2>
+<div id="list"></div>
+
+<h2 id="statement">Statement</h2>
+<div style="overflow-x:auto"><table id="st" style="width:100%;border-collapse:collapse;font-size:.85rem;text-align:left"></table></div>
+<button id="pdf" class="go">Download statement (PDF)</button>
+<button id="csv">Download for Excel or Sheets (CSV)</button>
+<h2>Keep a backup</h2>
+<p>Records live only in this browser. Back them up often.</p>
+<button id="save">Download backup</button>
+<label>Restore from a backup <input id="load" type="file" accept=".json"></label>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let data=[],cur='$';
+try{data=JSON.parse(localStorage.getItem('ledger'))||[];cur=localStorage.getItem('cur')||'$'}catch(e){}
+const now=new Date();
+$('date').value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('cur').value=cur;
+const money=n=>(n<0?'-':'')+cur+Math.abs(n).toLocaleString('en',{maximumFractionDigits:2});
+function el(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
+function store(){try{localStorage.setItem('ledger',JSON.stringify(data));localStorage.setItem('cur',cur)}catch(e){$('msg').textContent='This browser could not save your records.'}}
+function draw(){
+  const years=[...new Set([String(now.getFullYear()),...data.map(r=>r.date.slice(0,4))])].sort().reverse();
+  const y=years.includes($('year').value)?$('year').value:years[0];
+  $('year').textContent='';years.forEach(v=>el($('year'),'option',v));$('year').value=y;
+  const rows=data.filter(r=>r.date.startsWith(y));
+  const months=M.map(()=>({in:0,out:0,n:0})),sold={},spent={};
+  rows.forEach(r=>{const t=r.qty*r.price,m=months[+r.date.slice(5,7)-1];m[r.type]+=t;m.n++;const g=r.type=='in'?sold:spent,k=r.item.toLowerCase();g[k]=(g[k]||0)+t});
+  const sum=k=>months.reduce((a,m)=>a+m[k],0),sales=sum('in'),costs=sum('out');
+  $('totals').textContent='';
+  [['Sales',sales,'in'],['Expenses',costs,'out'],[sales>=costs?'Profit':'Loss',sales-costs,sales>=costs?'in':'out']].forEach(([a,v,c])=>{const d=el($('totals'),'div','','row');el(d,'span',a);el(d,'strong',money(v),c)});
+  const max=Math.max(1,...months.map(m=>Math.max(m.in,m.out)));
+  $('chart').textContent='';
+  months.forEach((m,i)=>{if(!m.n)return;const d=el($('chart'),'div');el(d,'div',M[i]+': '+money(m.in)+' in, '+money(m.out)+' out');['in','out'].forEach(k=>{el(d,'div','','bar '+k).style.width=m[k]/max*100+'%'})});
+  const notes=[],active=months.map((m,i)=>({...m,i,p:m.in-m.out})).filter(m=>m.n);
+  if(active.length){
+    const best=active.reduce((a,b)=>b.in>a.in?b:a);
+    if(best.in)notes.push('Highest sales: '+M[best.i]+' ('+money(best.in)+').');
+    const loss=active.filter(m=>m.p<0);
+    if(loss.length)notes.push('You spent more than you sold in '+loss.map(m=>M[m.i]).join(', ')+'. Check why.');
+    const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+    if(top(sold))notes.push('Top earner: '+top(sold)[0]+' ('+money(top(sold)[1])+').');
+    if(top(spent))notes.push('Biggest cost: '+top(spent)[0]+' ('+money(top(spent)[1])+').');
+  }
+  $('notes').textContent='';(notes.length?notes:['Add records to see your patterns.']).forEach(t=>el($('notes'),'p',t));
+  $('st').textContent='';
+  const line=(cells,tag)=>{const tr=el($('st'),'tr');cells.forEach(c=>{el(tr,tag||'td',c).style.cssText='padding:.35rem .2rem;border-bottom:1px solid var(--line)'})};
+  line(['Date','Item','In','Out','Balance'],'th');
+  let bal=0;
+  [...rows].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const t=r.qty*r.price;bal+=r.type=='in'?t:-t;line([r.date.slice(5),r.item+' × '+r.qty,r.type=='in'?money(t):'',r.type=='out'?money(t):'',money(bal)])});
+  line(['','Total',money(sales),money(costs),money(sales-costs)],'th');
+  $('list').textContent='';
+  rows.sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{const d=el($('list'),'div','','row');el(d,'span',r.date+' · '+r.item+' × '+r.qty);el(d,'span',(r.type=='in'?'+':'-')+money(r.qty*r.price),r.type);const b=el(d,'button','✕');b.setAttribute('aria-label','Delete');b.onclick=()=>{data.splice(data.indexOf(r),1);store();draw()}});
+}
+$('add').onclick=()=>{
+  const r={type:$('type').value,date:$('date').value,item:$('item').value.trim(),qty:+$('qty').value,price:+$('price').value};
+  if(!r.date||!r.item||!(r.qty>0)||!(r.price>0)){$('msg').textContent='Fill in the date, item, quantity and price.';return}
+  data.push(r);$('msg').textContent='Saved.';store();$('item').value=$('price').value='';$('qty').value=1;$('year').textContent='';el($('year'),'option',r.date.slice(0,4));draw();
+};
+$('cur').onchange=()=>{cur=$('cur').value;store();draw()};
+$('year').onchange=draw;
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='derian-backup.json';a.click()};
+function statement(){
+  const y=$('year').value;let bal=0;
+  return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
+}
+function give(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+$('csv').onclick=()=>{
+  const {y,rows}=statement();
+  const q=v=>'"'+String(v).replace(/^([=+@\t\r]|-(?!\d))/,"'$1").replace(/"/g,'""')+'"';
+  const lines=[['Date','Item','Quantity','Money in','Money out','Balance','Currency'],...rows.map(r=>[r.date,r.item,r.qty,r.in,r.out,r.bal,cur])];
+  give(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'derian-'+y+'.csv');
+};
+$('pdf').onclick=()=>{
+  if(!window.jspdf){$('msg').textContent='The PDF tool did not load. Check your internet and refresh.';alert($('msg').textContent);return}
+  const {y,rows}=statement(),doc=new window.jspdf.jsPDF(),c=cur=='₦'?'NGN ':cur;
+  const f=n=>(n<0?'-':'')+c+Math.abs(n).toLocaleString('en',{maximumFractionDigits:2});
+  let h=28;
+  const line=v=>{if(h>282){doc.addPage();h=20}[14,42,110,140,170].forEach((x,i)=>doc.text(String(v[i]),x,h));h+=7};
+  doc.setFontSize(16);doc.text('Derian statement '+y,14,16);doc.setFontSize(9);
+  line(['Date','Item','Money in','Money out','Balance']);
+  rows.forEach(r=>line([r.date,(r.item+' x '+r.qty).slice(0,38),r.in?f(r.in):'',r.out?f(r.out):'',f(r.bal)]));
+  const i=rows.reduce((a,r)=>a+r.in,0),o=rows.reduce((a,r)=>a+r.out,0);
+  line(['','Total',f(i),f(o),f(i-o)]);
+  doc.save('derian-'+y+'.pdf');
+};
+$('load').onchange=async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(d)||!d.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)&&typeof r.item=='string'&&(r.type=='in'||r.type=='out')&&r.qty>0&&r.price>0))throw 0;
+    const have=new Set(data.map(r=>JSON.stringify(r)));data.push(...d.filter(r=>!have.has(JSON.stringify(r))));store();draw();$('msg').textContent='Backup restored.';
+  }catch(x){$('msg').textContent='That file is not a Derian backup.'}
+};
+draw();
+</script>
+</body>
+</html>
