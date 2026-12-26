@@ -48,6 +48,7 @@ ul{padding:0}
 <button id="join">Copy my join message</button>
 <p id="next" role="status"></p>
 <textarea id="out" rows="2" hidden readonly></textarea>
+<p><a href="https://www.tiktok.com/@grantham948" target="_blank" rel="noopener" style="display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:.7rem 1rem;color:var(--ink);font-weight:600;text-decoration:none">Open @grantham948 on TikTok</a></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -91,8 +92,8 @@ $('clear').onclick=()=>{book=[];$('msg').textContent='Book cleared.';draw()};
 $('join').onclick=async()=>{
   const text='JOIN. I sell '+($('what').value.trim()||'...')+' in '+($('where').value.trim()||'...')+'.';
   $('out').value=text;$('out').hidden=false;
-  try{await navigator.clipboard.writeText(text);$('next').textContent='Copied. Now send it in a TikTok message to the person who shared this page.'}
-  catch(e){$('out').select();$('next').textContent='Copy the text below and send it on TikTok to the person who shared this page.'}
+  try{await navigator.clipboard.writeText(text);$('next').textContent='Copied. Now send it in a TikTok message to @grantham948.'}
+  catch(e){$('out').select();$('next').textContent='Copy the text below and send it on TikTok to @grantham948.'}
 };
 draw();
 </script>
