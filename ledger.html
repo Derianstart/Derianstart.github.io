@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Derian Ledger</title>
 <meta name="claude:search" content="A simple ledger and profit calculator for small sellers. Record sales and expenses, then see yearly totals, monthly bar charts, best and worst months and top items. Records can be backed up and restored.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--green:#17704a;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--green:#5fd6a0;--card:#19214a}}
@@ -19,12 +20,60 @@ button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-wei
 .in{color:var(--green)}.out{color:var(--red)}
 .bar{height:.55rem;border-radius:3px;margin:2px 0;background:currentColor}
 @media print{:root{--bg:#fff;--ink:#000;--line:#bbb;--card:#fff;--red:#900;--green:#060}input,select,button,a,label,#list,#msg{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+:root{--accent:#c8f560;--on:#14235c}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--accent) 35%,transparent),transparent 22rem),var(--bg)}
+main{border-left:0;padding:1.25rem 1.1rem 3rem;animation:rise .6s both}
+h1{font-size:2.5rem;line-height:1.05;letter-spacing:-.02em}
+h2{margin-top:2.5rem}
+.hero{background:#14235c;color:#fff;border-radius:24px;padding:1.6rem 1.3rem;box-shadow:0 14px 34px #14235c40}
+.hero strong{color:var(--accent);font-size:1.15rem}
+input,select,textarea{border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)}
+button,.cta{border-radius:999px;transition:transform .15s,box-shadow .15s}
+button:hover,.cta:hover{transform:translateY(-2px)}
+button:active,.cta:active{transform:translateY(3px) scale(.98);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#add,#join,button.go{background:var(--accent);color:var(--on);border:2px solid var(--on);box-shadow:0 5px 0 var(--on);font-weight:700;margin-bottom:.6rem}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.5rem 0;padding:1.1rem 1.4rem;background:var(--accent);color:var(--on)!important;border:2px solid var(--on);box-shadow:0 6px 0 var(--on);text-decoration:none;font-weight:800;font-size:1.15rem}
+.cta span{font-size:1.6rem;animation:nudge 1.2s ease-in-out infinite}
+li,#totals .row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem;margin:.5rem 0}
+li:first-child{animation:rise .45s both}
+.bar{border-radius:99px;transform-origin:left;animation:grow .8s both}
+.seen{animation:rise .6s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes nudge{50%{transform:translateX(7px)}}
+.donut{position:relative;width:min(15rem,75vw);aspect-ratio:1;margin:1rem auto;display:grid;place-items:center;animation:pop .9s cubic-bezier(.2,.9,.3,1.3) both}
+.ring{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 63%);mask:radial-gradient(closest-side,transparent 62%,#000 63%);animation:spin 14s linear infinite}
+.donut strong{font-size:1.25rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-180deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{body{background:#fff}main{animation:none}}
+
+:root{--bg:#fff;--ink:#121212;--line:#e4d3a0;--card:#fffdf6;--gold:#86660f;--accent:#d9b44a;--on:#111;--green:#0f8a45;--red:#c9222e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0b0b;--ink:#f8f4e9;--line:#4a3d1c;--card:#161616;--gold:#e6c35c;--green:#3fd67f;--red:#ff5f63}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0b0b;--ink:#f8f4e9;--line:#4a3d1c;--card:#161616;--gold:#e6c35c;--green:#3fd67f;--red:#ff5f63}
+body{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px}
+h1,h2,h3{font-family:"Cinzel",Georgia,serif;letter-spacing:.03em}
+h2,h3{color:var(--gold)}
+h2::after{content:"";display:block;width:4rem;height:2px;margin-top:.35rem;background:linear-gradient(90deg,#b98d1f,#f6e08f,#b98d1f)}
+a{color:var(--gold)}
+.hero{background:linear-gradient(145deg,#000,#1d1808);color:#fff;border:2px solid #d9b44a;outline:1px solid #d9b44a;outline-offset:-8px;box-shadow:0 14px 34px #0006;text-align:center}
+.hero h1{font-size:2rem}
+.hero strong{color:#f2d675;font-family:"Cinzel",Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
+#add,#join,button.go,.cta{background:linear-gradient(110deg,#b98d1f,#f8e6a0 45%,#c99d2c 60%,#f1d675);background-size:220% 100%;color:#111!important;border:1px solid #111;box-shadow:0 5px 0 #6f540b;font-family:"Cinzel",Georgia,serif;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+li,#totals .row,textarea,input,select{border-color:var(--line)}
+@media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--ink:#000;--card:#fff;--gold:#6b5010;--green:#060;--red:#900}}
 </style>
 </head>
 <body>
 <main>
 <p><a href="index.html">← Derian home</a></p>
-<h1>Your ledger</h1>
+<header class="hero"><strong>Derian</strong><h1>Your ledger</h1></header>
 <p><a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
 <label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
 <select id="type" aria-label="Type"><option value="in">Sale (money in)</option><option value="out">Expense (money out)</option></select>
@@ -32,14 +81,14 @@ button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-wei
 <input id="item" placeholder="Item, e.g. candles or wax" aria-label="Item">
 <input id="qty" type="number" min="1" value="1" aria-label="Quantity" inputmode="numeric">
 <input id="price" type="number" min="0" step="0.01" placeholder="Price for one" aria-label="Price for one" inputmode="decimal">
+<div id="sub" hidden><label>Kind of expense <select id="kind"><option value="stock">Stock or materials for what you sell</option><option value="run">Running cost (rent, data, transport, adverts)</option></select></label><p>Break down this expense (optional). The total adds itself up.</p><div id="parts"></div><button type="button" id="more">+ Add another item</button></div>
 <button class="go" id="add">Save</button>
 <p id="msg" role="status"></p>
 
 <h2>Your year</h2>
 <select id="year" aria-label="Year"></select>
 <div id="totals"></div>
-<h2 id="chart-h">Month by month</h2>
-<p><span class="in">■ Sales</span> &nbsp; <span class="out">■ Expenses</span></p>
+<h2 id="chart-h">Sales and expenses</h2>
 <div id="chart"></div>
 <h2>What stands out</h2>
 <div id="notes"></div>
@@ -76,10 +125,21 @@ function draw(){
   rows.forEach(r=>{const t=r.qty*r.price,m=months[+r.date.slice(5,7)-1];m[r.type]+=t;m.n++;const g=r.type=='in'?sold:spent,k=r.item.toLowerCase();g[k]=(g[k]||0)+t});
   const sum=k=>months.reduce((a,m)=>a+m[k],0),sales=sum('in'),costs=sum('out');
   $('totals').textContent='';
-  [['Sales',sales,'in'],['Expenses',costs,'out'],[sales>=costs?'Profit':'Loss',sales-costs,sales>=costs?'in':'out']].forEach(([a,v,c])=>{const d=el($('totals'),'div','','row');el(d,'span',a);el(d,'strong',money(v),c)});
-  const max=Math.max(1,...months.map(m=>Math.max(m.in,m.out)));
+  const stock=rows.filter(r=>r.type=='out'&&r.kind=='stock').reduce((a,r)=>a+r.qty*r.price,0),gross=sales-stock,net=sales-costs,sn=rows.filter(r=>r.type=='in').length;
+  const pct=v=>sales?Math.round(v/sales*100)+'%':'–';
+  [['Sales',money(sales),'in'],['Stock and materials',money(stock),'out'],['Gross profit',money(gross),gross<0?'out':'in'],['Running and other costs',money(costs-stock),'out'],['Net profit',money(net),net<0?'out':'in'],['Gross margin',pct(gross),''],['Net margin',pct(net),''],['Number of sales',String(sn),''],['Average sale',sn?money(sales/sn):'–','']].forEach(([a,v,c])=>{const d=el($('totals'),'div','','row');el(d,'span',a);el(d,'strong',v,c)});
+  el($('totals'),'p','Gross profit is sales minus stock and materials bought this year. Net profit also takes away every other cost.');
   $('chart').textContent='';
-  months.forEach((m,i)=>{if(!m.n)return;const d=el($('chart'),'div');el(d,'div',M[i]+': '+money(m.in)+' in, '+money(m.out)+' out');['in','out'].forEach(k=>{el(d,'div','','bar '+k).style.width=m[k]/max*100+'%'})});
+  if(!(sales+costs))el($('chart'),'p','Add a sale or expense to see your circle.');
+  else{
+    const sp=Math.round(sales/(sales+costs)*100),ep=100-sp,d=sp-ep;
+    const box=el($('chart'),'div','','donut');
+    el(box,'div','','ring').style.background='conic-gradient(var(--green) 0 '+sp+'%,var(--red) '+sp+'% 100%)';
+    el(box,'strong',(d>0?'+':'')+d+'%');
+    el($('chart'),'p','● Sales '+sp+'%','in');
+    el($('chart'),'p','● Expenses '+ep+'%','out');
+    el($('chart'),'p',sp+'% − '+ep+'% = '+d+'%',d<0?'out':'in');
+  }
   const notes=[],active=months.map((m,i)=>({...m,i,p:m.in-m.out})).filter(m=>m.n);
   if(active.length){
     const best=active.reduce((a,b)=>b.in>a.in?b:a);
@@ -95,28 +155,38 @@ function draw(){
   const line=(cells,tag)=>{const tr=el($('st'),'tr');cells.forEach(c=>{el(tr,tag||'td',c).style.cssText='padding:.35rem .2rem;border-bottom:1px solid var(--line)'})};
   line(['Date','Item','In','Out','Balance'],'th');
   let bal=0;
-  [...rows].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const t=r.qty*r.price;bal+=r.type=='in'?t:-t;line([r.date.slice(5),r.item+' × '+r.qty,r.type=='in'?money(t):'',r.type=='out'?money(t):'',money(bal)])});
+  [...rows].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const t=r.qty*r.price;bal+=r.type=='in'?t:-t;line([r.date.slice(5),r.item+' × '+r.qty+(det(r)?' ('+det(r)+')':''),r.type=='in'?money(t):'',r.type=='out'?money(t):'',money(bal)])});
   line(['','Total',money(sales),money(costs),money(sales-costs)],'th');
   $('list').textContent='';
-  rows.sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{const d=el($('list'),'div','','row');el(d,'span',r.date+' · '+r.item+' × '+r.qty);el(d,'span',(r.type=='in'?'+':'-')+money(r.qty*r.price),r.type);const b=el(d,'button','✕');b.setAttribute('aria-label','Delete');b.onclick=()=>{data.splice(data.indexOf(r),1);store();draw()}});
+  rows.sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{const d=el($('list'),'div','','row');const info=el(d,'span',r.date+' · '+r.item+' × '+r.qty);if(det(r))el(info,'small',det(r)).style.display='block';el(d,'span',(r.type=='in'?'+':'-')+money(r.qty*r.price),r.type);const b=el(d,'button','✕');b.setAttribute('aria-label','Delete');b.onclick=()=>{data.splice(data.indexOf(r),1);store();draw()}});
 }
+const det=r=>Array.isArray(r.parts)?r.parts.map(x=>x.n+' '+money(+x.a)).join(', '):'';
+const inputs=()=>[...$('parts').children].map(d=>({n:d.children[0].value.trim(),a:+d.children[1].value}));
+function total(){const t=inputs().reduce((a,x)=>a+(x.a>0?x.a:0),0);if(t){$('price').value=+t.toFixed(2);$('qty').value=1}else if($('price').readOnly)$('price').value='';$('price').readOnly=$('qty').readOnly=t>0}
+function part(){const d=el($('parts'),'div');d.style.cssText='display:flex;gap:.4rem';const n=el(d,'input'),a=el(d,'input');n.placeholder='What you bought';n.setAttribute('aria-label','Item bought');a.type='number';a.min='0';a.step='0.01';a.inputMode='decimal';a.placeholder='Cost';a.setAttribute('aria-label','Cost');a.style.width='40%';a.oninput=total}
+function reset(){$('parts').textContent='';part();part();total()}
+$('more').onclick=part;
+$('type').onchange=()=>{$('sub').hidden=$('type').value!='out';reset()};
+reset();
 $('add').onclick=()=>{
   const r={type:$('type').value,date:$('date').value,item:$('item').value.trim(),qty:+$('qty').value,price:+$('price').value};
   if(!r.date||!r.item||!(r.qty>0)||!(r.price>0)){$('msg').textContent='Fill in the date, item, quantity and price.';return}
-  data.push(r);$('msg').textContent='Saved.';store();$('item').value=$('price').value='';$('qty').value=1;$('year').textContent='';el($('year'),'option',r.date.slice(0,4));draw();
+  if(r.type=='out'){const all=inputs().filter(x=>x.n||x.a);if(all.some(x=>!x.n||!(x.a>0))){$('msg').textContent='Give every item in the breakdown a name and a cost.';return}if(all.length)r.parts=all}
+  if(r.type=='out')r.kind=$('kind').value;
+  data.push(r);reset();$('msg').textContent='Saved.';store();$('item').value=$('price').value='';$('qty').value=1;$('year').textContent='';el($('year'),'option',r.date.slice(0,4));draw();
 };
 $('cur').onchange=()=>{cur=$('cur').value;store();draw()};
 $('year').onchange=draw;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='derian-backup.json';a.click()};
 function statement(){
   const y=$('year').value;let bal=0;
-  return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
+  return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{parts:r.parts,date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
 }
 function give(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 $('csv').onclick=()=>{
   const {y,rows}=statement();
   const q=v=>'"'+String(v).replace(/^([=+@\t\r]|-(?!\d))/,"'$1").replace(/"/g,'""')+'"';
-  const lines=[['Date','Item','Quantity','Money in','Money out','Balance','Currency'],...rows.map(r=>[r.date,r.item,r.qty,r.in,r.out,r.bal,cur])];
+  const lines=[['Date','Item','Quantity','Money in','Money out','Balance','Currency','Details'],...rows.map(r=>[r.date,r.item,r.qty,r.in,r.out,r.bal,cur,det(r)])];
   give(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'derian-'+y+'.csv');
 };
 $('pdf').onclick=()=>{
@@ -127,9 +197,11 @@ $('pdf').onclick=()=>{
   const line=v=>{if(h>282){doc.addPage();h=20}[14,42,110,140,170].forEach((x,i)=>doc.text(String(v[i]),x,h));h+=7};
   doc.setFontSize(16);doc.text('Derian statement '+y,14,16);doc.setFontSize(9);
   line(['Date','Item','Money in','Money out','Balance']);
-  rows.forEach(r=>line([r.date,(r.item+' x '+r.qty).slice(0,38),r.in?f(r.in):'',r.out?f(r.out):'',f(r.bal)]));
+  rows.forEach(r=>{line([r.date,(r.item+' x '+r.qty).slice(0,38),r.in?f(r.in):'',r.out?f(r.out):'',f(r.bal)]);(Array.isArray(r.parts)?r.parts:[]).forEach(x=>line(['',('- '+x.n+' '+f(+x.a)).slice(0,60),'','','']))});
   const i=rows.reduce((a,r)=>a+r.in,0),o=rows.reduce((a,r)=>a+r.out,0);
   line(['','Total',f(i),f(o),f(i-o)]);
+  const st=data.filter(r=>r.date.startsWith(y)&&r.type=='out'&&r.kind=='stock').reduce((a,r)=>a+r.qty*r.price,0);
+  line(['','Gross profit',f(i-st),'','']);line(['','Net profit',f(i-o),'','']);
   doc.save('derian-'+y+'.pdf');
 };
 $('load').onchange=async e=>{
@@ -139,6 +211,10 @@ $('load').onchange=async e=>{
   }catch(x){$('msg').textContent='That file is not a Derian backup.'}
 };
 draw();
+</script>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}));
+document.querySelectorAll('h2').forEach(h=>io.observe(h));
 </script>
 </body>
 </html>
