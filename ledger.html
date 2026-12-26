@@ -87,7 +87,7 @@ h2::after{margin:.35rem auto 0;width:8rem}
 <main>
 <p><a href="index.html">← Derian home</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><strong>Derian</strong><h1>Your ledger</h1></header>
-<p><a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
+<p><a href="#debts">Debts</a> · <a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
 <label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
 <select id="type" aria-label="Type"><option value="in">Sale (money in)</option><option value="out">Expense (money out)</option></select>
 <input id="date" type="date" aria-label="Date">
@@ -98,6 +98,14 @@ h2::after{margin:.35rem auto 0;width:8rem}
 <button class="go" id="add">Save</button>
 <p id="msg" role="status"></p>
 
+<h2 id="debts">Who owes you</h2>
+<input id="dn" placeholder="Customer’s name" aria-label="Customer’s name">
+<input id="da" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount owed" aria-label="Amount owed">
+<input id="dw" placeholder="What for (optional)" aria-label="What for">
+<button class="go" id="dadd">Save debt</button>
+<p id="dmsg" role="status"></p>
+<p>Still owed: <strong class="out" id="dtotal"></strong></p>
+<div id="dlist"></div>
 <h2>Your year</h2>
 <select id="year" aria-label="Year"></select>
 <div id="totals"></div>
@@ -121,7 +129,8 @@ h2::after{margin:.35rem auto 0;width:8rem}
 <script>
 const $=id=>document.getElementById(id);
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-let data=[],cur='$';
+let data=[],cur='$',debts=[];
+try{debts=JSON.parse(localStorage.getItem('debts'))||[]}catch(e){}
 try{data=JSON.parse(localStorage.getItem('ledger'))||[];cur=localStorage.getItem('cur')||'$'}catch(e){}
 const now=new Date();
 $('date').value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -129,7 +138,15 @@ $('cur').value=cur;
 const money=n=>(n<0?'-':'')+cur+Math.abs(n).toLocaleString('en',{maximumFractionDigits:2});
 function el(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
 function store(){try{localStorage.setItem('ledger',JSON.stringify(data));localStorage.setItem('cur',cur)}catch(e){$('msg').textContent='This browser could not save your records.'}}
+function drawDebts(){
+  try{localStorage.setItem('debts',JSON.stringify(debts))}catch(e){$('dmsg').textContent='This browser could not save your debts.'}
+  $('dlist').textContent='';
+  $('dtotal').textContent=money(debts.reduce((a,x)=>a+(x.paid?0:x.a),0));
+  debts.forEach(x=>{const d=el($('dlist'),'div','','row');el(d,'span',x.n+(x.w?' · '+x.w:'')+' ('+x.date+')');el(d,'strong',money(x.a)+(x.paid?' paid':''),x.paid?'in':'out');
+    const b=el(d,'button',x.paid?'✕':'Paid');b.setAttribute('aria-label',(x.paid?'Delete debt of ':'Mark as paid: ')+x.n);b.onclick=()=>{if(x.paid)debts.splice(debts.indexOf(x),1);else x.paid=true;drawDebts()}});
+}
 function draw(){
+  drawDebts();
   const years=[...new Set([String(now.getFullYear()),...data.map(r=>r.date.slice(0,4))])].sort().reverse();
   const y=years.includes($('year').value)?$('year').value:years[0];
   $('year').textContent='';years.forEach(v=>el($('year'),'option',v));$('year').value=y;
@@ -181,6 +198,11 @@ function reset(){$('parts').textContent='';part();part();total()}
 $('more').onclick=part;
 $('type').onchange=()=>{$('sub').hidden=$('type').value!='out';reset()};
 reset();
+$('dadd').onclick=()=>{
+  const n=$('dn').value.trim(),a=+$('da').value;
+  if(!n||!(a>0)){$('dmsg').textContent='Add a name and an amount.';return}
+  debts.unshift({n,a,w:$('dw').value.trim(),date:$('date').value,paid:false});$('dn').value=$('da').value=$('dw').value='';$('dmsg').textContent='Saved.';drawDebts();
+};
 $('add').onclick=()=>{
   const r={type:$('type').value,date:$('date').value,item:$('item').value.trim(),qty:+$('qty').value,price:+$('price').value};
   if(!r.date||!r.item||!(r.qty>0)||!(r.price>0)){$('msg').textContent='Fill in the date, item, quantity and price.';return}
@@ -190,7 +212,7 @@ $('add').onclick=()=>{
 };
 $('cur').onchange=()=>{cur=$('cur').value;store();draw()};
 $('year').onchange=draw;
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='derian-backup.json';a.click()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({records:data,debts})],{type:'application/json'}));a.download='derian-backup.json';a.click()};
 function statement(){
   const y=$('year').value;let bal=0;
   return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{parts:r.parts,date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
@@ -219,10 +241,14 @@ $('pdf').onclick=()=>{
   line(['','Total',f(i),f(o),f(i-o)]);
   const st=data.filter(r=>r.date.startsWith(y)&&r.type=='out'&&r.kind=='stock').reduce((a,r)=>a+r.qty*r.price,0);
   line(['','Gross profit',f(i-st),'','']);line(['','Net profit',f(i-o),'','']);
+  const owed=debts.filter(x=>!x.paid);
+  if(owed.length){line(['','Still owed to you (all dates)','','','']);owed.forEach(x=>line([x.date,x.n.slice(0,38),f(x.a),'','']))}
   doc.save('derian-'+y+'.pdf');
 };
 $('load').onchange=async e=>{
-  try{const d=JSON.parse(await e.target.files[0].text());
+  try{const f=JSON.parse(await e.target.files[0].text()),d=Array.isArray(f)?f:f.records,od=Array.isArray(f)?[]:f.debts||[];
+    if(!od.every(x=>typeof x.n=='string'&&x.a>0))throw 0;
+    const had=new Set(debts.map(x=>JSON.stringify(x)));debts.push(...od.filter(x=>!had.has(JSON.stringify(x))));
     if(!Array.isArray(d)||!d.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)&&typeof r.item=='string'&&(r.type=='in'||r.type=='out')&&r.qty>0&&r.price>0))throw 0;
     const have=new Set(data.map(r=>JSON.stringify(r)));data.push(...d.filter(r=>!have.has(JSON.stringify(r))));store();draw();$('msg').textContent='Backup restored.';
   }catch(x){$('msg').textContent='That file is not a Derian backup.'}

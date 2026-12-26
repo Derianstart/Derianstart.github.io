@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Derian: say your sales, see who owes you</title>
+<title>Derian: record sales, see your profit</title>
 <link rel="icon" href="derian-logo.png">
 <link rel="apple-touch-icon" href="derian-logo.png">
-<meta name="claude:search" content="Landing page for Derian, an early-stage sales and debt tracker for small sellers. Visitors type or dictate a sale in plain English, see who owes them, mark debts paid, and prepare a message to join the early test. It looks like a ruled exercise book.">
+<meta name="claude:search" content="Home page for Derian, a free ledger for small sellers. Visitors open the ledger to record sales and expenses and see profit, or contact customer care. Black, white and gold fantasy styling with an arrow logo.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -79,87 +79,66 @@ h2::before{content:"❖";display:block;font-size:1rem}
 h2::after{margin:.35rem auto 0;width:8rem}
 @keyframes twinkle{50%{opacity:.25}}
 @keyframes float{50%{transform:translateY(-8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.2rem;margin:.9rem 0;text-align:center}
+.card h3{margin:0 0 .3rem}
+.social{display:flex;justify-content:center;gap:1rem;margin-top:1.5rem}
+.social a{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:#0b0b0b;color:#f2d675;border:2px solid #d9b44a;font-size:1.5rem;transition:transform .15s}
+.social a:hover{transform:translateY(-3px)}
+.social[hidden]{display:none}
+.social button{width:3.4rem;height:3.4rem;padding:0;border-radius:50%;background:#0b0b0b;color:#f2d675;border:2px solid #d9b44a;font-size:1.5rem;animation:burst .4s cubic-bezier(.2,.9,.3,1.5) both}
+.social .off{opacity:.4}
+@keyframes burst{from{opacity:0;transform:translateY(-2.5rem) scale(.2)}}
 </style>
 </head>
 <body>
 <main>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo">
-<p><strong>Derian</strong></p>
-<h1>Say your sales. See who owes you.</h1>
-<p>A simple record book for small sellers anywhere. Try the demo below.</p>
-
+<strong>Derian</strong>
+<h1>Record your sales. See your profit.</h1>
+<p>A free record book for small sellers, right on your phone.</p>
 </header>
 <a class="cta" href="ledger.html">Open my ledger <span aria-hidden="true">→</span></a>
-<h2>Try it</h2>
-<label for="sale">Type a sale, or tap your keyboard’s microphone and say it</label>
-<textarea id="sale" rows="3">Sarah bought 2 candles for $8 each and hasn’t paid</textarea>
-<button id="add">Add to my book</button>
-<button class="alt" id="clear">Clear book</button>
-<p id="msg" role="status"></p>
-<p>Still owed: <strong class="owe" id="total">0</strong></p>
-<ul id="list"></ul>
-<small>This demo understands short English sentences with a name and a price. Records stay on your own device.</small>
-
-<h2>Join the early test</h2>
-<label for="what">What do you sell?</label>
-<input id="what" placeholder="Candles, clothes, cakes…">
-<label for="where">Which country are you in?</label>
-<input id="where" placeholder="Your country">
-<button id="join">Copy my join message</button>
+<h2>What you can do</h2>
+<div class="card"><h3>Record</h3>Sales and expenses, with every small item listed.</div>
+<div class="card"><h3>Understand</h3>Gross profit, net profit and a chart of sales against expenses.</div>
+<div class="card"><h3>Keep</h3>Download statements as PDF or CSV. Your records stay in your own browser.</div>
+<h2>Customer care</h2>
+<label for="what">Your name</label>
+<input id="what" placeholder="Your name">
+<label for="where">How can we help?</label>
+<textarea id="where" rows="3" placeholder="Ask a question or report a problem"></textarea>
+<button id="join" aria-expanded="false" aria-controls="social">Send message</button>
+<nav class="social" id="social" aria-label="Choose where to send" hidden></nav>
 <p id="next" role="status"></p>
-<textarea id="out" rows="2" hidden readonly></textarea>
-<p><a href="https://www.tiktok.com/@grantham948" target="_blank" rel="noopener" style="display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:.7rem 1rem;color:var(--ink);font-weight:600;text-decoration:none">Open @grantham948 on TikTok</a></p>
+<textarea id="out" rows="3" hidden readonly aria-label="Your message"></textarea>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/brands.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/fontawesome.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let book=[];
-try{book=JSON.parse(localStorage.getItem('book'))||[]}catch(e){}
-function parse(t){
-  t=t.replace(/’/g,"'").replace(/(\d),(?=\d{3})/g,'$1').trim();
-  const name=(t.match(/\bto ([A-Z][a-z]+)/)||t.match(/^(?!I\b)([A-Z][a-z]+)/)||[])[1];
-  const m=t.match(/(?:\bfor|\bat|\bowes(?: me)?)\s*([$£€₦])?\s*(\d+(?:\.\d+)?)(\s*each)?/i);
-  if(!name||!m)return null;
-  const q=t.match(/(?<![$£€₦\d.])\b(\d+)\s+(?!each|and|dollars|pounds)[a-z]+/i);
-  const amount=+m[2]*(m[3]&&q?+q[1]:1);
-  const unpaid=/(hasn't paid|not paid|unpaid|owes|pay later|will pay|on credit|didn't pay)/i.test(t);
-  const paid=!unpaid&&/\bpaid\b/i.test(t);
-  return{name,cur:m[1]||'',amount,paid};
-}
-function money(c,n){return c+n.toLocaleString('en',{maximumFractionDigits:2})}
-function draw(){
-  $('list').textContent='';
-  const sums={};
-  book.forEach(e=>{
-    const li=document.createElement('li'),s=document.createElement('span');
-    s.textContent=e.name+' '+money(e.cur,e.amount)+(e.paid?' paid':' owes you');
-    li.append(s);
-    if(!e.paid){
-      s.className='owe';sums[e.cur]=(sums[e.cur]||0)+e.amount;
-      const b=document.createElement('button');b.className='alt';b.textContent='Mark paid';
-      b.onclick=()=>{e.paid=true;draw()};li.append(b);
-    }
-    $('list').append(li);
-  });
-  $('total').textContent=Object.entries(sums).map(([c,n])=>money(c,n)).join(' + ')||'0';
-  try{localStorage.setItem('book',JSON.stringify(book))}catch(e){}
-}
-$('add').onclick=()=>{
-  const e=parse($('sale').value);
-  if(!e){$('msg').textContent='Start with the customer’s name and include “for” and a price.';return}
-  book.unshift(e);$('msg').textContent='Added.';draw();
+// Fill these in: WhatsApp number with country code, digits only; handles without @
+const TIKTOK='grantham948',WHATSAPP='2349021307961',INSTAGRAM='derianstart',X='derianstart';
+const text=()=>'Hello Derian. '+($('what').value.trim()?'I am '+$('what').value.trim()+'. ':'')+$('where').value.trim();
+[['Instagram','instagram',INSTAGRAM,()=>'https://ig.me/m/'+INSTAGRAM],['WhatsApp','whatsapp',WHATSAPP,()=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(text())],['X','x-twitter',X,()=>'https://x.com/'+X],['TikTok','tiktok',TIKTOK,()=>'https://www.tiktok.com/@'+TIKTOK]].forEach(([name,icon,id,url],n)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name+(id?'':' (not set up yet)'));b.style.animationDelay=n*70+'ms';if(!id)b.className='off';
+  const i=document.createElement('i');i.className='fa-brands fa-'+icon;b.append(i);$('social').append(b);
+  b.onclick=()=>{
+    if(!id){$('next').textContent=name+' is not set up yet. Please choose another.';return}
+    $('out').value=text();$('out').hidden=false;
+    if(navigator.clipboard)navigator.clipboard.writeText(text()).catch(()=>{});
+    $('next').textContent=name=='WhatsApp'?'Opening WhatsApp…':'Paste your message in '+name+'. If it did not copy, copy it from the box below.';
+    window.open(url(),'_blank','noopener');
+  };
+});
+$('join').onclick=()=>{
+  if(!$('where').value.trim()){$('next').textContent='Type your message first.';return}
+  $('social').hidden=!$('social').hidden;$('join').setAttribute('aria-expanded',String(!$('social').hidden));
+  $('next').textContent=$('social').hidden?'':'Choose where to send it.';
 };
-$('clear').onclick=()=>{book=[];$('msg').textContent='Book cleared.';draw()};
-$('join').onclick=async()=>{
-  const text='JOIN. I sell '+($('what').value.trim()||'...')+' in '+($('where').value.trim()||'...')+'.';
-  $('out').value=text;$('out').hidden=false;
-  try{await navigator.clipboard.writeText(text);$('next').textContent='Copied. Now send it in a TikTok message to @grantham948.'}
-  catch(e){$('out').select();$('next').textContent='Copy the text below and send it on TikTok to @grantham948.'}
-};
-draw();
 </script>
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}));
-document.querySelectorAll('h2').forEach(h=>io.observe(h));
+document.querySelectorAll('h2,.card').forEach(h=>io.observe(h));
 </script>
 </body>
 </html>
