@@ -81,11 +81,15 @@ h2::before{content:"❖";display:block;font-size:1rem}
 h2::after{margin:.35rem auto 0;width:8rem}
 @keyframes twinkle{50%{opacity:.25}}
 @keyframes float{50%{transform:translateY(-8px)}}
+button:not(.go):not(#join):not(#add):not(.social button),input::file-selector-button{font-family:"Cinzel",Georgia,serif;font-weight:600;background:linear-gradient(160deg,#2a2208,#0b0b0b 60%);color:#f6dd85;border:2px solid #d9b44a;outline:1px solid #6f540b;outline-offset:-5px;border-radius:999px;padding:.7rem 1.1rem;margin:.35rem 0;box-shadow:0 4px 0 #6f540b;cursor:pointer}
+button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 18px #d9b44a80}
+.row button{font-size:.85rem!important;padding:.45rem .8rem!important}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('acct')&&sessionStorage.getItem('in')!='1')location.replace('account.html')}catch(e){}</script>
 <main>
-<p><a href="index.html">← Derian home</a></p>
+<p><a href="index.html">← Derian home</a> · <a href="account.html">My profile</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><strong>Derian</strong><h1>Your ledger</h1></header>
 <p><a href="#debts">Debts</a> · <a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
 <label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
