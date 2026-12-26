@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Derian: say your sales, see who owes you</title>
+<meta name="claude:search" content="Landing page for Derian, an early-stage sales and debt tracker for small sellers. Visitors type or dictate a sale in plain English, see who owes them, mark debts paid, and prepare a message to join the early test. It looks like a ruled exercise book.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--card:#19214a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--card:#19214a}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.1rem 3rem 1.4rem;border-left:2px solid var(--red)}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 .8rem}
+h1{font-size:2.4rem;font-weight:800}
+h2{margin-top:2.5rem;font-size:1.45rem}
+textarea,input,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:.7rem;margin:.3rem 0 .6rem}
+button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:.75rem 1rem;cursor:pointer}
+button.alt{background:none;color:var(--ink);border:2px solid var(--line);padding:.35rem .7rem}
+li{list-style:none;background:var(--card);border-bottom:1px solid var(--line);padding:.7rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+ul{padding:0}
+.owe{color:var(--red);font-weight:600}
+#msg{min-height:1.5em;color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+<p><strong>Derian</strong></p>
+<h1>Say your sales. See who owes you.</h1>
+<p>A simple record book for small sellers anywhere. Try the demo below.</p>
+
+<h2>Try it</h2>
+<label for="sale">Type a sale, or tap your keyboard’s microphone and say it</label>
+<textarea id="sale" rows="3">Sarah bought 2 candles for $8 each and hasn’t paid</textarea>
+<button id="add">Add to my book</button>
+<button class="alt" id="clear">Clear book</button>
+<p id="msg" role="status"></p>
+<p>Still owed: <strong class="owe" id="total">0</strong></p>
+<ul id="list"></ul>
+<small>This demo understands short English sentences with a name and a price. Records stay on your own device.</small>
+
+<h2>Join the early test</h2>
+<label for="what">What do you sell?</label>
+<input id="what" placeholder="Candles, clothes, cakes…">
+<label for="where">Which country are you in?</label>
+<input id="where" placeholder="Your country">
+<button id="join">Copy my join message</button>
+<p id="next" role="status"></p>
+<textarea id="out" rows="2" hidden readonly></textarea>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let book=[];
+try{book=JSON.parse(localStorage.getItem('book'))||[]}catch(e){}
+function parse(t){
+  t=t.replace(/’/g,"'").replace(/(\d),(?=\d{3})/g,'$1').trim();
+  const name=(t.match(/\bto ([A-Z][a-z]+)/)||t.match(/^(?!I\b)([A-Z][a-z]+)/)||[])[1];
+  const m=t.match(/(?:\bfor|\bat|\bowes(?: me)?)\s*([$£€₦])?\s*(\d+(?:\.\d+)?)(\s*each)?/i);
+  if(!name||!m)return null;
+  const q=t.match(/(?<![$£€₦\d.])\b(\d+)\s+(?!each|and|dollars|pounds)[a-z]+/i);
+  const amount=+m[2]*(m[3]&&q?+q[1]:1);
+  const unpaid=/(hasn't paid|not paid|unpaid|owes|pay later|will pay|on credit|didn't pay)/i.test(t);
+  const paid=!unpaid&&/\bpaid\b/i.test(t);
+  return{name,cur:m[1]||'',amount,paid};
+}
+function money(c,n){return c+n.toLocaleString('en',{maximumFractionDigits:2})}
+function draw(){
+  $('list').textContent='';
+  const sums={};
+  book.forEach(e=>{
+    const li=document.createElement('li'),s=document.createElement('span');
+    s.textContent=e.name+' '+money(e.cur,e.amount)+(e.paid?' paid':' owes you');
+    li.append(s);
+    if(!e.paid){
+      s.className='owe';sums[e.cur]=(sums[e.cur]||0)+e.amount;
+      const b=document.createElement('button');b.className='alt';b.textContent='Mark paid';
+      b.onclick=()=>{e.paid=true;draw()};li.append(b);
+    }
+    $('list').append(li);
+  });
+  $('total').textContent=Object.entries(sums).map(([c,n])=>money(c,n)).join(' + ')||'0';
+  try{localStorage.setItem('book',JSON.stringify(book))}catch(e){}
+}
+$('add').onclick=()=>{
+  const e=parse($('sale').value);
+  if(!e){$('msg').textContent='Start with the customer’s name and include “for” and a price.';return}
+  book.unshift(e);$('msg').textContent='Added.';draw();
+};
+$('clear').onclick=()=>{book=[];$('msg').textContent='Book cleared.';draw()};
+$('join').onclick=async()=>{
+  const text='JOIN. I sell '+($('what').value.trim()||'...')+' in '+($('where').value.trim()||'...')+'.';
+  $('out').value=text;$('out').hidden=false;
+  try{await navigator.clipboard.writeText(text);$('next').textContent='Copied. Now send it in a TikTok message to the person who shared this page.'}
+  catch(e){$('out').select();$('next').textContent='Copy the text below and send it on TikTok to the person who shared this page.'}
+};
+draw();
+</script>
+</body>
+</html>
