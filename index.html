@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Derian: say your sales, see who owes you</title>
+<link rel="icon" href="derian-logo.png">
+<link rel="apple-touch-icon" href="derian-logo.png">
 <meta name="claude:search" content="Landing page for Derian, an early-stage sales and debt tracker for small sellers. Visitors type or dictate a sale in plain English, see who owes them, mark debts paid, and prepare a message to join the early test. It looks like a ruled exercise book.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--card:#19214a}}
@@ -66,11 +68,22 @@ a{color:var(--gold)}
 @keyframes shine{to{background-position:-220% 0}}
 li,#totals .row,textarea,input,select{border-color:var(--line)}
 @media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--ink:#000;--card:#fff;--gold:#6b5010;--green:#060;--red:#900}}
+
+h1,.hero strong{font-family:"Cinzel Decorative","Cinzel",Georgia,serif}
+body{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,#d9b44a 28%,transparent),transparent 30rem),var(--bg)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#4a3a10,#0b0b0b 70%);border-radius:28px 28px 90px 90px;padding-bottom:2.2rem}
+.hero::after{content:"✦      ✧            ✦   ✧";white-space:pre-wrap;position:absolute;inset:.8rem 1rem auto;color:#f8e6a0;animation:twinkle 2.5s ease-in-out infinite}
+.crest{display:block;width:8.5rem;margin:.6rem auto;border-radius:50%;filter:drop-shadow(0 0 14px #d9b44a);animation:float 4s ease-in-out infinite}
+h2{text-align:center}
+h2::before{content:"❖";display:block;font-size:1rem}
+h2::after{margin:.35rem auto 0;width:8rem}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes float{50%{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
 <main>
-<header class="hero">
+<header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo">
 <p><strong>Derian</strong></p>
 <h1>Say your sales. See who owes you.</h1>
 <p>A simple record book for small sellers anywhere. Try the demo below.</p>

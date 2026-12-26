@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Derian Ledger</title>
+<link rel="icon" href="derian-logo.png">
+<link rel="apple-touch-icon" href="derian-logo.png">
 <meta name="claude:search" content="A simple ledger and profit calculator for small sellers. Record sales and expenses, then see yearly totals, monthly bar charts, best and worst months and top items. Records can be backed up and restored.">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--green:#17704a;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--green:#5fd6a0;--card:#19214a}}
@@ -68,12 +70,23 @@ a{color:var(--gold)}
 @keyframes shine{to{background-position:-220% 0}}
 li,#totals .row,textarea,input,select{border-color:var(--line)}
 @media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--ink:#000;--card:#fff;--gold:#6b5010;--green:#060;--red:#900}}
+
+h1,.hero strong{font-family:"Cinzel Decorative","Cinzel",Georgia,serif}
+body{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,#d9b44a 28%,transparent),transparent 30rem),var(--bg)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#4a3a10,#0b0b0b 70%);border-radius:28px 28px 90px 90px;padding-bottom:2.2rem}
+.hero::after{content:"✦      ✧            ✦   ✧";white-space:pre-wrap;position:absolute;inset:.8rem 1rem auto;color:#f8e6a0;animation:twinkle 2.5s ease-in-out infinite}
+.crest{display:block;width:8.5rem;margin:.6rem auto;border-radius:50%;filter:drop-shadow(0 0 14px #d9b44a);animation:float 4s ease-in-out infinite}
+h2{text-align:center}
+h2::before{content:"❖";display:block;font-size:1rem}
+h2::after{margin:.35rem auto 0;width:8rem}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes float{50%{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
 <main>
 <p><a href="index.html">← Derian home</a></p>
-<header class="hero"><strong>Derian</strong><h1>Your ledger</h1></header>
+<header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><strong>Derian</strong><h1>Your ledger</h1></header>
 <p><a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
 <label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
 <select id="type" aria-label="Type"><option value="in">Sale (money in)</option><option value="out">Expense (money out)</option></select>
