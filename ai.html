@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask Derian AI</title>
+<link rel="icon" href="derian-logo.png">
+<link rel="apple-touch-icon" href="derian-logo.png">
+<meta name="claude:search" content="Ask Derian AI page for small sellers. Visitors type a question about their sales, expenses and profit and get a short AI answer based on yearly totals.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--card:#19214a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--card:#19214a}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.1rem 3rem 1.4rem;border-left:2px solid var(--red)}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 .8rem}
+h1{font-size:2.4rem;font-weight:800}
+h2{margin-top:2.5rem;font-size:1.45rem}
+textarea,input,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:.7rem;margin:.3rem 0 .6rem}
+button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:.75rem 1rem;cursor:pointer}
+button.alt{background:none;color:var(--ink);border:2px solid var(--line);padding:.35rem .7rem}
+li{list-style:none;background:var(--card);border-bottom:1px solid var(--line);padding:.7rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+ul{padding:0}
+.owe{color:var(--red);font-weight:600}
+#msg{min-height:1.5em;color:var(--red)}
+
+:root{--accent:#c8f560;--on:#14235c}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--accent) 35%,transparent),transparent 22rem),var(--bg)}
+main{border-left:0;padding:1.25rem 1.1rem 3rem;animation:rise .6s both}
+h1{font-size:2.5rem;line-height:1.05;letter-spacing:-.02em}
+h2{margin-top:2.5rem}
+.hero{background:#14235c;color:#fff;border-radius:24px;padding:1.6rem 1.3rem;box-shadow:0 14px 34px #14235c40}
+.hero strong{color:var(--accent);font-size:1.15rem}
+input,select,textarea{border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)}
+button,.cta{border-radius:999px;transition:transform .15s,box-shadow .15s}
+button:hover,.cta:hover{transform:translateY(-2px)}
+button:active,.cta:active{transform:translateY(3px) scale(.98);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#add,#join,button.go{background:var(--accent);color:var(--on);border:2px solid var(--on);box-shadow:0 5px 0 var(--on);font-weight:700;margin-bottom:.6rem}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.5rem 0;padding:1.1rem 1.4rem;background:var(--accent);color:var(--on)!important;border:2px solid var(--on);box-shadow:0 6px 0 var(--on);text-decoration:none;font-weight:800;font-size:1.15rem}
+.cta span{font-size:1.6rem;animation:nudge 1.2s ease-in-out infinite}
+li,#totals .row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem;margin:.5rem 0}
+li:first-child{animation:rise .45s both}
+.bar{border-radius:99px;transform-origin:left;animation:grow .8s both}
+.seen{animation:rise .6s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes nudge{50%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{body{background:#fff}main{animation:none}}
+
+:root{--bg:#fff;--ink:#121212;--line:#e4d3a0;--card:#fffdf6;--gold:#86660f;--accent:#d9b44a;--on:#111;--green:#0f8a45;--red:#c9222e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0b0b;--ink:#f8f4e9;--line:#4a3d1c;--card:#161616;--gold:#e6c35c;--green:#3fd67f;--red:#ff5f63}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0b0b;--ink:#f8f4e9;--line:#4a3d1c;--card:#161616;--gold:#e6c35c;--green:#3fd67f;--red:#ff5f63}
+body{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px}
+h1,h2,h3{font-family:"Cinzel",Georgia,serif;letter-spacing:.03em}
+h2,h3{color:var(--gold)}
+h2::after{content:"";display:block;width:4rem;height:2px;margin-top:.35rem;background:linear-gradient(90deg,#b98d1f,#f6e08f,#b98d1f)}
+a{color:var(--gold)}
+.hero{background:linear-gradient(145deg,#000,#1d1808);color:#fff;border:2px solid #d9b44a;outline:1px solid #d9b44a;outline-offset:-8px;box-shadow:0 14px 34px #0006;text-align:center}
+.hero h1{font-size:2rem}
+.hero strong{color:#f2d675;font-family:"Cinzel",Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
+#add,#join,button.go,.cta{background:linear-gradient(110deg,#b98d1f,#f8e6a0 45%,#c99d2c 60%,#f1d675);background-size:220% 100%;color:#111!important;border:1px solid #111;box-shadow:0 5px 0 #6f540b;font-family:"Cinzel",Georgia,serif;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+li,#totals .row,textarea,input,select{border-color:var(--line)}
+@media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--ink:#000;--card:#fff;--gold:#6b5010;--green:#060;--red:#900}}
+
+h1,.hero strong{font-family:"Cinzel Decorative","Cinzel",Georgia,serif}
+body{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,#d9b44a 28%,transparent),transparent 30rem),var(--bg)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#4a3a10,#0b0b0b 70%);border-radius:28px 28px 90px 90px;padding-bottom:2.2rem}
+.hero::after{content:"✦      ✧            ✦   ✧";white-space:pre-wrap;position:absolute;inset:.8rem 1rem auto;color:#f8e6a0;animation:twinkle 2.5s ease-in-out infinite}
+.crest{display:block;width:8.5rem;margin:.6rem auto;border-radius:50%;filter:drop-shadow(0 0 14px #d9b44a);animation:float 4s ease-in-out infinite}
+h2{text-align:center}
+h2::before{content:"❖";display:block;font-size:1rem}
+h2::after{margin:.35rem auto 0;width:8rem}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes float{50%{transform:translateY(-8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.2rem;margin:.9rem 0;text-align:center}
+.card h3{margin:0 0 .3rem}
+.social{display:flex;justify-content:center;gap:1rem;margin-top:1.5rem}
+.social a{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:#0b0b0b;color:#f2d675;border:2px solid #d9b44a;font-size:1.5rem;transition:transform .15s}
+.social a:hover{transform:translateY(-3px)}
+.social[hidden]{display:none}
+.social button{width:3.4rem;height:3.4rem;padding:0;border-radius:50%;background:#0b0b0b;color:#f2d675;border:2px solid #d9b44a;font-size:1.5rem;animation:burst .4s cubic-bezier(.2,.9,.3,1.5) both}
+.social .off{opacity:.4}
+@keyframes burst{from{opacity:0;transform:translateY(-2.5rem) scale(.2)}}
+button:not(.go):not(#join):not(#add):not(.social button),input::file-selector-button{font-family:"Cinzel",Georgia,serif;font-weight:600;background:linear-gradient(160deg,#2a2208,#0b0b0b 60%);color:#f6dd85;border:2px solid #d9b44a;outline:1px solid #6f540b;outline-offset:-5px;border-radius:999px;padding:.7rem 1.1rem;margin:.35rem 0;box-shadow:0 4px 0 #6f540b;cursor:pointer}
+button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 18px #d9b44a80}
+.row button{font-size:.85rem!important;padding:.45rem .8rem!important}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('acct')&&sessionStorage.getItem('in')!='1')location.replace('account.html')}catch(e){}</script>
+<main>
+<p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a></p>
+<header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><h1>Ask Derian AI</h1><p>Questions about your sales and profit.</p></header>
+<label for="year">Year</label><select id="year"></select>
+<textarea id="q" rows="3" maxlength="300" placeholder="Why is my profit low?" aria-label="Your question"></textarea>
+<button class="go" id="ask">Ask</button>
+<p class="card" id="answer" role="status" style="white-space:pre-wrap">Your answer will appear here.</p>
+<p><small>Only your yearly totals and your question are sent to the AI, not names or records. Don’t type private details. AI can be wrong.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const data=get('ledger',[]),debts=get('debts',[]);
+let cur='$';try{cur=localStorage.getItem('cur')||'$'}catch(e){}
+[...new Set([String(new Date().getFullYear()),...data.map(r=>r.date.slice(0,4))])].sort().reverse().forEach(y=>$('year').add(new Option(y)));
+$('ask').onclick=async()=>{
+  const question=$('q').value.trim(),y=$('year').value;
+  if(!question){$('answer').textContent='Type a question first.';return}
+  const rows=data.filter(r=>r.date.startsWith(y)),sum=f=>+rows.filter(f).reduce((a,r)=>a+r.qty*r.price,0).toFixed(2);
+  const sales=sum(r=>r.type=='in'),expenses=sum(r=>r.type=='out'),stock=sum(r=>r.type=='out'&&r.kind=='stock');
+  const totals={year:y,currency:cur,sales,expenses,stockAndMaterials:stock,grossProfit:sales-stock,netProfit:sales-expenses,numberOfSales:rows.filter(r=>r.type=='in').length,owedToSellerAllDates:debts.reduce((a,x)=>a+(x.paid?0:x.a),0)};
+  $('ask').disabled=true;$('answer').textContent='Thinking…';
+  try{const r=await fetch('https://derian-ai.davidmatthew6767.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,totals})});$('answer').textContent=(await r.json()).answer}
+  catch(e){$('answer').textContent='Could not reach the AI. Check your internet and try again.'}
+  $('ask').disabled=false;
+};
+</script>
+</body>
+</html>
