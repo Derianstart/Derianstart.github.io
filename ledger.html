@@ -113,6 +113,11 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <h2>Your year</h2>
 <select id="year" aria-label="Year"></select>
 <div id="totals"></div>
+<h2 id="ai">Ask Derian AI</h2>
+<input id="q" maxlength="300" placeholder="Why is my profit low?" aria-label="Your question">
+<button class="go" id="ask">Ask</button>
+<p id="answer" role="status" style="white-space:pre-wrap"></p>
+<p><small>Only your yearly totals and your question are sent to the AI, not names or records. Don’t type private details. AI can be wrong.</small></p>
 <h2 id="chart-h">Sales and expenses</h2>
 <div id="chart"></div>
 <h2>What stands out</h2>
@@ -248,6 +253,17 @@ $('pdf').onclick=()=>{
   const owed=debts.filter(x=>!x.paid);
   if(owed.length){line(['','Still owed to you (all dates)','','','']);owed.forEach(x=>line([x.date,x.n.slice(0,38),f(x.a),'','']))}
   doc.save('derian-'+y+'.pdf');
+};
+$('ask').onclick=async()=>{
+  const question=$('q').value.trim(),y=$('year').value;
+  if(!question){$('answer').textContent='Type a question first.';return}
+  const rows=data.filter(r=>r.date.startsWith(y)),sum=f=>+rows.filter(f).reduce((a,r)=>a+r.qty*r.price,0).toFixed(2);
+  const sales=sum(r=>r.type=='in'),expenses=sum(r=>r.type=='out'),stock=sum(r=>r.type=='out'&&r.kind=='stock');
+  const totals={year:y,currency:cur,sales,expenses,stockAndMaterials:stock,grossProfit:sales-stock,netProfit:sales-expenses,numberOfSales:rows.filter(r=>r.type=='in').length,owedToSellerAllDates:debts.reduce((a,x)=>a+(x.paid?0:x.a),0)};
+  $('ask').disabled=true;$('answer').textContent='Thinking…';
+  try{const r=await fetch('https://derian-ai.davidmatthew6767.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,totals})});$('answer').textContent=(await r.json()).answer}
+  catch(e){$('answer').textContent='Could not reach the AI. Check your internet and try again.'}
+  $('ask').disabled=false;
 };
 $('load').onchange=async e=>{
   try{const f=JSON.parse(await e.target.files[0].text()),d=Array.isArray(f)?f:f.records,od=Array.isArray(f)?[]:f.debts||[];
