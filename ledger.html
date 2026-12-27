@@ -87,7 +87,8 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('acct')&&sessionStorage.getItem('in')!='1')location.replace('account.html')}catch(e){}</script>
+<script src="derian.js"></script>
+<script>if(!TOKEN)location.replace('account.html')</script>
 <main>
 <p><a href="index.html">← Derian home</a> · <a href="account.html">My profile</a> · <a href="ai.html">Ask Derian AI</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><strong>Derian</strong><h1>Your ledger</h1></header>
@@ -202,16 +203,18 @@ function reset(){$('parts').textContent='';part();part();total()}
 $('more').onclick=part;
 $('type').onchange=()=>{$('sub').hidden=$('type').value!='out';reset()};
 reset();
-$('dadd').onclick=()=>{
+$('dadd').onclick=async()=>{
   const n=$('dn').value.trim(),a=+$('da').value;
   if(!n||!(a>0)){$('dmsg').textContent='Add a name and an amount.';return}
+  if(!await pay('debt'))return;
   debts.unshift({n,a,w:$('dw').value.trim(),date:$('date').value,paid:false});$('dn').value=$('da').value=$('dw').value='';$('dmsg').textContent='Saved.';drawDebts();
 };
-$('add').onclick=()=>{
+$('add').onclick=async()=>{
   const r={type:$('type').value,date:$('date').value,item:$('item').value.trim(),qty:+$('qty').value,price:+$('price').value};
   if(!r.date||!r.item||!(r.qty>0)||!(r.price>0)){$('msg').textContent='Fill in the date, item, quantity and price.';return}
   if(r.type=='out'){const all=inputs().filter(x=>x.n||x.a);if(all.some(x=>!x.n||!(x.a>0))){$('msg').textContent='Give every item in the breakdown a name and a cost.';return}if(all.length)r.parts=all}
   if(r.type=='out')r.kind=$('kind').value;
+  if(!await pay('record'))return;
   data.push(r);reset();$('msg').textContent='Saved.';store();$('item').value=$('price').value='';$('qty').value=1;$('year').textContent='';el($('year'),'option',r.date.slice(0,4));draw();
 };
 $('cur').onchange=()=>{cur=$('cur').value;store();draw()};
@@ -222,14 +225,17 @@ function statement(){
   return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{parts:r.parts,date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
 }
 function give(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
-$('csv').onclick=()=>{
+$('csv').onclick=async()=>{
+  if(!await pay('csv'))return;
   const {y,rows}=statement();
   const q=v=>'"'+String(v).replace(/^([=+@\t\r]|-(?!\d))/,"'$1").replace(/"/g,'""')+'"';
   const lines=[['Date','Item','Quantity','Money in','Money out','Balance','Currency','Details'],...rows.map(r=>[r.date,r.item,r.qty,r.in,r.out,r.bal,cur,det(r)])];
   give(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'derian-'+y+'.csv');
 };
 const logo=new Image();logo.src='derian-logo.png';
-$('pdf').onclick=()=>{
+$('pdf').onclick=async()=>{
+  if(!window.jspdf){alert('The PDF tool did not load. Refresh and try again.');return}
+  if(!await pay('pdf'))return;
   if(!window.jspdf){$('msg').textContent='The PDF tool did not load. Check your internet and refresh.';alert($('msg').textContent);return}
   const {y,rows}=statement(),doc=new window.jspdf.jsPDF(),c=cur=='₦'?'NGN ':cur;
   const f=n=>(n<0?'-':'')+c+Math.abs(n).toLocaleString('en',{maximumFractionDigits:2});
@@ -258,6 +264,7 @@ $('load').onchange=async e=>{
   }catch(x){$('msg').textContent='That file is not a Derian backup.'}
 };
 draw();
+api({action:'me'}).then(r=>{if(!r.error)badge(r.credits)});
 </script>
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}));

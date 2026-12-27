@@ -97,50 +97,38 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <main>
 <p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><h1 id="title">Your account</h1></header>
-<p>This account lives only in this browser on this phone. It locks the screen but does not encrypt your records. Don’t reuse a password from another app.</p>
+<p>New accounts get <strong>50 free credits</strong>. Your sales records stay on this phone, so back them up.</p>
 <div id="form">
 <input id="user" placeholder="Username" aria-label="Username" autocomplete="username">
 <input id="pass" type="password" placeholder="Password (6 or more characters)" aria-label="Password">
 <input id="biz" placeholder="Business name (optional)" aria-label="Business name">
-<button class="go" id="enter">Create account</button>
+<button class="go" id="signup">Create account</button>
+<button id="login">I have an account: log in</button>
 </div>
 <div id="profile" hidden>
-<div class="card"><h3 id="who"></h3><p id="shop"></p><p id="stats"></p></div>
-<label for="newbiz">Change business name</label><input id="newbiz">
-<button class="go" id="saveb">Save</button>
+<div class="card"><h3 id="who"></h3><p id="shop"></p><p id="left"></p></div>
 <a class="cta" href="ledger.html">Open my ledger <span aria-hidden="true">→</span></a>
 <button id="logout">Log out</button>
 </div>
 <p id="msg" role="status"></p>
-<button id="remove" hidden>Forgot password? Remove this account</button>
 </main>
+<script src="derian.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let acct=get('acct',null),sure=false;
-function inNow(){try{return sessionStorage.getItem('in')=='1'}catch(e){return false}}
-function show(){
-  const on=acct&&inNow();
-  $('form').hidden=on;$('profile').hidden=!on;$('remove').hidden=!acct;
-  $('title').textContent=on?'Your profile':acct?'Log in':'Create your account';
-  $('enter').textContent=acct?'Log in':'Create account';$('biz').hidden=!!acct;
-  if(on){$('who').textContent=acct.user;$('shop').textContent=acct.biz||'No business name yet';$('newbiz').value=acct.biz;
-    $('stats').textContent=get('ledger',[]).length+' records · '+get('debts',[]).filter(x=>!x.paid).length+' unpaid debts'}
+async function show(){
+  if(!TOKEN)return;
+  const r=await api({action:'me'});if(r.error){$('msg').textContent=r.error;return}
+  $('form').hidden=true;$('profile').hidden=false;$('title').textContent='Your profile';
+  $('who').textContent=r.name;$('shop').textContent=r.biz||'No business name';$('left').textContent=r.credits+' credits left';
 }
-$('enter').onclick=async()=>{
-  const user=$('user').value.trim(),pass=$('pass').value;
-  if(!user||pass.length<6){$('msg').textContent='Enter a username and a password of 6 or more characters.';return}
-  try{
-    if(acct){if(user!=acct.user||await hash(acct.salt+pass)!=acct.hash){$('msg').textContent='Wrong username or password.';return}}
-    else{const salt=String(crypto.getRandomValues(new Uint32Array(2)));const a={user,biz:$('biz').value.trim(),salt,hash:await hash(salt+pass)};localStorage.setItem('acct',JSON.stringify(a));acct=a}
-    sessionStorage.setItem('in','1');$('pass').value='';$('msg').textContent='';show();
-  }catch(e){$('msg').textContent='This browser could not save the account. Try Chrome.'}
-};
-$('saveb').onclick=()=>{acct.biz=$('newbiz').value.trim();localStorage.setItem('acct',JSON.stringify(acct));$('msg').textContent='Saved.';show()};
-$('logout').onclick=()=>{sessionStorage.removeItem('in');$('msg').textContent='Logged out.';show()};
-$('remove').onclick=()=>{if(!sure){sure=true;$('msg').textContent='Tap again to remove the account. Your ledger records will stay.';return}
-  localStorage.removeItem('acct');sessionStorage.removeItem('in');acct=null;sure=false;$('msg').textContent='Account removed.';show()};
+async function go(action){
+  $('msg').textContent='Please wait…';
+  const r=await api({action,user:$('user').value,pass:$('pass').value,biz:$('biz').value});
+  if(!r.token){$('msg').textContent=r.error;return}
+  TOKEN=r.token;localStorage.setItem('token',TOKEN);$('pass').value='';$('msg').textContent='';show();
+}
+$('signup').onclick=()=>go('signup');$('login').onclick=()=>go('login');
+$('logout').onclick=()=>{localStorage.removeItem('token');location.reload()};
 show();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fdfeb3998fdc4fd994602eeb05e3917f"}'></script><!-- End Cloudflare Web Analytics -->

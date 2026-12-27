@@ -94,7 +94,8 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('acct')&&sessionStorage.getItem('in')!='1')location.replace('account.html')}catch(e){}</script>
+<script src="derian.js"></script>
+<script>if(!TOKEN)location.replace('account.html')</script>
 <main>
 <p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><h1>Ask Derian AI</h1><p>Questions about your sales and profit.</p></header>
@@ -102,10 +103,11 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <textarea id="q" rows="3" maxlength="300" placeholder="Why is my profit low?" aria-label="Your question"></textarea>
 <button class="go" id="ask">Ask</button>
 <p class="card" id="answer" role="status" style="white-space:pre-wrap">Your answer will appear here.</p>
-<p><small>Only your yearly totals and your question are sent to the AI, not names or records. Don’t type private details. AI can be wrong.</small></p>
+<p><small>Each question uses 5 credits. Only your yearly totals and your question are sent to the AI, not names or records. Don’t type private details. AI can be wrong.</small></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+api({action:'me'}).then(r=>{if(!r.error)badge(r.credits)});
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const data=get('ledger',[]),debts=get('debts',[]);
 let cur='$';try{cur=localStorage.getItem('cur')||'$'}catch(e){}
@@ -117,8 +119,7 @@ $('ask').onclick=async()=>{
   const sales=sum(r=>r.type=='in'),expenses=sum(r=>r.type=='out'),stock=sum(r=>r.type=='out'&&r.kind=='stock');
   const totals={year:y,currency:cur,sales,expenses,stockAndMaterials:stock,grossProfit:sales-stock,netProfit:sales-expenses,numberOfSales:rows.filter(r=>r.type=='in').length,owedToSellerAllDates:debts.reduce((a,x)=>a+(x.paid?0:x.a),0)};
   $('ask').disabled=true;$('answer').textContent='Thinking…';
-  try{const r=await fetch('https://derian-ai.davidmatthew6767.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,totals})});$('answer').textContent=(await r.json()).answer}
-  catch(e){$('answer').textContent='Could not reach the AI. Check your internet and try again.'}
+  const r=await api({action:'ai',question,totals});$('answer').textContent=r.answer||r.error;if(r.answer)badge(r.credits);
   $('ask').disabled=false;
 };
 </script>
