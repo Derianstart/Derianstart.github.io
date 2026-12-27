@@ -103,7 +103,8 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <input id="pass" type="password" placeholder="Password (6 or more characters)" aria-label="Password">
 <input id="biz" placeholder="Business name (optional)" aria-label="Business name">
 <button class="go" id="signup">Create account</button>
-<button id="login">I have an account: log in</button>
+<button id="login">Log in</button>
+<p><small>New here? Fill the boxes and tap Create account. Already signed up? Type your username and password, then tap Log in.</small></p>
 </div>
 <div id="profile" hidden>
 <div class="card"><h3 id="who"></h3><p id="shop"></p><p id="left"></p></div>
@@ -122,6 +123,7 @@ async function show(){
   $('who').textContent=r.name;$('shop').textContent=r.biz||'No business name';$('left').textContent=r.credits+' credits left';
 }
 async function go(action){
+  if(!$('user').value.trim()||!$('pass').value){$('msg').textContent='Type your username and password in the boxes first.';return}
   $('msg').textContent='Please wait…';
   const r=await api({action,user:$('user').value,pass:$('pass').value,biz:$('biz').value});
   if(!r.token){$('msg').textContent=r.error;return}
