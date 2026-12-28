@@ -100,7 +100,11 @@ textarea,input{box-sizing:border-box;width:100%}
 <header class="hero"><h1>Derian Market</h1><p>Find a business or ask for what you need.</p></header>
 <p id="msg" role="status"></p>
 <div id="order"></div>
+<div id="chat" hidden><h2>Chat</h2><div id="log"></div><textarea id="text" maxlength="500" placeholder="Type a message" aria-label="Message"></textarea><button class="go" id="sendchat">Send</button><p><small>Anyone with this chat’s link can read it. Don’t share passwords or bank PINs.</small></p></div>
 <div id="main">
+<h2>My chats and orders</h2>
+<button id="inboxb">Business inbox</button>
+<div id="inbox"></div>
 <h2>Find businesses</h2>
 <input id="q" placeholder="Service, e.g. cakes" aria-label="Service">
 <input id="country" placeholder="Country" aria-label="Country">
@@ -139,7 +143,7 @@ async function show(action){
   $('results').textContent='Loading…';
   const r=await api({action,q:$('q').value,country:$('country').value});$('results').textContent=r.error||(r.rows.length?'':'Nothing found yet.');
   (r.rows||[]).forEach(x=>{
-    if(action=='search'){const c=card($('results'),x.title,[x.services,x.price,[x.place,x.country].filter(Boolean).join(', ')]);contact(c,x.contact);report(c,x.id)}
+    if(action=='search'){const c=card($('results'),x.title,[x.services,x.price,[x.place,x.country].filter(Boolean).join(', ')]);contact(c,x.contact);const t=el(c,'button','Chat in Derian');t.onclick=()=>startChat(x);report(c,x.id)}
     else{const c=card($('results'),x.who+' · '+x.country,[x.need,x.when&&'Needed: '+x.when]);const i=el(c,'input');i.placeholder='Your price and message';
       const b=el(c,'button','Send quote');b.onclick=async()=>{const s=await api({action:'quote',...profile(),note:i.value,request:x.id});b.textContent=s.ok?'Quote sent':s.error};report(c,x.id)}
   });
@@ -153,15 +157,54 @@ $('post').onclick=async()=>{const d={who:$('who').value,need:$('need').value,cou
   if(!r.id){say(r.error);return}localStorage.setItem('myreq',JSON.stringify([{id:r.id,key:r.key,need:d.need},...saved()]));$('need').value='';say('Request posted. Check back on this phone for quotes.');mine()};
 $('publish').onclick=async()=>{const d=profile();const r=await api({action:'profile',...d});
   if(r.ok){localStorage.setItem('biz',JSON.stringify({...d,land:d.country}));say('Your profile is live.')}else say(r.error)};
+const list=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const half=o=>o.at&&o.due?o.at+(new Date(o.due+'T23:59').getTime()-o.at)/2:0;
+async function startChat(x){const who=$('who').value.trim()||list('me')[0];if(!who){say('Type your first name in the “Post a request” box, then tap Chat again.');return}
+  const r=await api({action:'startchat',biz:x.id,who});if(!r.id){say(r.error);return}
+  localStorage.setItem('me',JSON.stringify([who]));localStorage.setItem('chats',JSON.stringify([{id:r.id,title:x.title},...list('chats')]));location.href='market.html?order='+r.id}
+function link(p,id,label){const a=el(p,'a',label);a.href='market.html?order='+id;a.className='cta'}
+list('chats').forEach(c=>link($('inbox'),c.id,c.title));
+$('inboxb').onclick=async()=>{const r=await api({action:'inbox'});if(r.error){say(r.error);return}
+  if(!r.rows.length){say('Nothing in your inbox yet.');return}
+  r.rows.forEach(o=>link($('inbox'),o.id,(half(o)&&Date.now()>=half(o)?'⏰ Update due: ':'')+o.name+' · '+o.item));$('inboxb').hidden=true};
+let role='customer',seen='';
+async function chat(text){const r=await api({action:'chat',id:P.get('order'),text});if(r.error){say(r.error);return false}
+  role=r.role;const now=JSON.stringify(r.messages);
+  if(now!==seen){seen=now;$('log').textContent='';r.messages.forEach(m=>card($('log'),m.from==role?'You':m.from,[m.text]))}return true}
+$('sendchat').onclick=async()=>{const t=$('text').value.trim();if(t&&await chat(t))$('text').value=''};
+function remind(o){const h=half(o);if(!h)return;const v=role=='vendor',note=v?'Update your customer about their order':'Ask the vendor for an update on your order';
+  const c=card($('order'),Date.now()>=h?'⏰ '+note:'Reminder',[Date.now()>=h?'Half of the time has passed.':'Halfway point: '+new Date(h).toLocaleString()]);
+  if(Date.now()<h){const b=el(c,'button','Turn on reminder');b.onclick=()=>notify(o,h,note,b)}
+  const cal=t=>new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,'');
+  const a=el(c,'a','Add phone reminder (Google Calendar)');a.target='_blank';a.rel='noopener';
+  a.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(note)+'&dates='+cal(h)+'/'+cal(h+9e5)+'&details='+encodeURIComponent(location.href)}
+async function notify(o,h,note,b){
+  try{
+    if(window.Capacitor){const N=window.Capacitor.Plugins.LocalNotifications;if(!N){b.textContent='Install the new app version first';return}
+      if((await N.requestPermissions()).display!='granted'){b.textContent='Allow notifications in phone settings';return}
+      const id=[...P.get('order')].reduce((a,c)=>(a*31+c.charCodeAt(0))%2000000000,7);
+      await N.schedule({notifications:[{id,title:'Derian reminder',body:note,schedule:{at:new Date(h),allowWhileIdle:true}}]});b.textContent='Reminder is on ✓';return}
+    if(!('PushManager' in window)){b.textContent='Use Chrome for reminders';return}
+    if(await Notification.requestPermission()!='granted'){b.textContent='Notifications are blocked';return}
+    await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+    const k=await api({action:'vapid'});if(!k.key){b.textContent=k.error;return}
+    const key=Uint8Array.from(atob(k.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const r=await api({action:'subscribe',id:P.get('order'),endpoint:sub.endpoint});b.textContent=r.ok?'Reminder is on ✓':r.error;
+  }catch(e){b.textContent='Could not turn on. Try again.'}
+}
 async function order(action){
   const r=await api({action,id:P.get('order')});if(r.error){say(r.error);return}
   const o=r.order;$('order').textContent='';
+  $('chat').hidden=false;await chat();
+  if(o.chat){card($('order'),'Chat with '+(role=='vendor'?o.name:'the business'),[]);return}
   const c=card($('order'),'Order for '+o.name,[o.item,'Price: '+o.cur+o.price,'Deposit: '+o.cur+o.dep,o.due&&'Date: '+o.due,o.valid&&'Valid until: '+o.valid,o.rule]);
   if(o.agreed)el(c,'p','Agreed on '+o.agreed+'. Thank you! The seller will confirm your deposit.');
   else if(r.expired)el(c,'p','This quote has expired. Ask the seller for a new one.');
   else{const b=el(c,'button','I agree to these terms');b.className='go';b.onclick=()=>order('agree')}
+  remind(o);
 }
-if(P.get('order')){$('main').hidden=true;order('view')}else mine();
+if(P.get('order')){$('main').hidden=true;order('view');setInterval(()=>{if(!document.hidden)chat()},15000)}else mine();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fdfeb3998fdc4fd994602eeb05e3917f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
