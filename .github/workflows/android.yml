@@ -16,7 +16,7 @@ jobs:
         run: |
           mkdir -p app/www && cd app
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7
           echo '<h1>Loading Derian</h1>' > www/index.html
           echo '<body style="background:#0b0b0b;color:#f6dd85;text-align:center;font-family:sans-serif;padding-top:40vh"><h2>No internet</h2><p>Connect, then close and reopen Derian.</p></body>' > www/offline.html
           echo '{"appId":"com.derianstart.app","appName":"Derian","webDir":"www","server":{"url":"https://derianstart.github.io","errorPath":"offline.html"}}' > capacitor.config.json
