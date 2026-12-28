@@ -91,6 +91,11 @@ h2::after{margin:.35rem auto 0;width:8rem}
 button:not(.go):not(#join):not(#add):not(.social button),input::file-selector-button{font-family:"Cinzel",Georgia,serif;font-weight:600;background:linear-gradient(160deg,#2a2208,#0b0b0b 60%);color:#f6dd85;border:2px solid #d9b44a;outline:1px solid #6f540b;outline-offset:-5px;border-radius:999px;padding:.7rem 1.1rem;margin:.35rem 0;box-shadow:0 4px 0 #6f540b;cursor:pointer}
 button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 18px #d9b44a80}
 .row button{font-size:.85rem!important;padding:.45rem .8rem!important}
+.sheet{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;z-index:30}
+.sheet[hidden]{display:none}
+.sheet>div{box-sizing:border-box;width:100%;max-height:90%;overflow:auto;background:var(--bg);border-top:3px solid #d9b44a;border-radius:24px 24px 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));animation:rise .3s both}
+.sheet textarea{box-sizing:border-box;width:100%}
+.sheet a{display:block;text-align:center;border:2px solid #d9b44a;border-radius:99px;padding:.6rem;margin:.4rem 0;text-decoration:none}
 </style>
 </head>
 <body>
@@ -115,6 +120,14 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <h2 id="locked">2. Locked: start work</h2><div id="l"></div>
 <h2 id="shelf">3. Waiting shelf</h2><p id="tied"></p><div id="s"></div>
 <h2>4. Finished</h2><div id="d"></div>
+<div id="sheet" class="sheet" hidden><div role="dialog" aria-label="Send message">
+<h3>Send with</h3>
+<textarea id="msgtext" rows="4" readonly aria-label="Message"></textarea>
+<button id="share">Share to my apps</button>
+<a id="wa" target="_blank" rel="noopener">WhatsApp</a><a id="sms">SMS</a><a id="mail">Email</a>
+<button id="copy">Copy message</button><button id="close">Close</button>
+<p id="sent" role="status"></p>
+</div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -122,7 +135,12 @@ let orders=[],cur='$';try{orders=JSON.parse(localStorage.getItem('orders'))||[];
 const day=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const money=n=>cur+(+n).toLocaleString('en',{maximumFractionDigits:2});
 function store(){localStorage.setItem('orders',JSON.stringify(orders));draw()}
-function send(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+function send(t){$('msgtext').value=t;$('sent').textContent='';$('wa').href='https://wa.me/?text='+encodeURIComponent(t);$('sms').href='sms:?body='+encodeURIComponent(t);$('mail').href='mailto:?subject='+encodeURIComponent('Your order')+'&body='+encodeURIComponent(t);$('sheet').hidden=false}
+async function copy(){try{await navigator.clipboard.writeText($('msgtext').value);return true}catch(e){$('msgtext').select();return false}}
+$('share').hidden=!navigator.share;
+$('share').onclick=()=>navigator.share({text:$('msgtext').value}).catch(()=>{});
+$('copy').onclick=async()=>{$('sent').textContent=await copy()?'Copied. Paste it in Instagram, TikTok or X.':'Hold the selected text and tap Copy.'};
+$('close').onclick=()=>{$('sheet').hidden=true};
 function sale(o,amount,note){let l=[];try{l=JSON.parse(localStorage.getItem('ledger'))||[]}catch(e){}l.push({type:'in',date:day(),item:o.item+note,qty:1,price:amount});localStorage.setItem('ledger',JSON.stringify(l))}
 function el(p,tag,text){const e=document.createElement(tag);e.textContent=text||'';p.append(e);return e}
 function btn(p,text,fn,sure){let n=0;const b=el(p,'button',text);b.onclick=()=>{if(sure&&!n++){b.textContent='Tap again: '+sure;return}fn()}}
