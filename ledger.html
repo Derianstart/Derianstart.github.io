@@ -102,6 +102,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <div id="sub" hidden><label>Kind of expense <select id="kind"><option value="stock">Stock or materials for what you sell</option><option value="run">Running cost (rent, data, transport, adverts)</option></select></label><p>Break down this expense (optional). The total adds itself up.</p><div id="parts"></div><button type="button" id="more">+ Add another item</button></div>
 <button class="go" id="add">Save</button>
 <p id="msg" role="status"></p>
+<button id="thank" hidden>Send a thank-you message</button>
 
 <h2 id="debts">Who owes you</h2>
 <input id="dn" placeholder="Customer’s name" aria-label="Customer’s name">
@@ -215,6 +216,8 @@ $('add').onclick=async()=>{
   if(r.type=='out'){const all=inputs().filter(x=>x.n||x.a);if(all.some(x=>!x.n||!(x.a>0))){$('msg').textContent='Give every item in the breakdown a name and a cost.';return}if(all.length)r.parts=all}
   if(r.type=='out')r.kind=$('kind').value;
   if(!await pay('record'))return;
+  $('thank').hidden=r.type!='in';
+  $('thank').onclick=()=>{const t='Thank you for buying '+r.item+'! We appreciate your business.';if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
   data.push(r);reset();$('msg').textContent='Saved.';store();$('item').value=$('price').value='';$('qty').value=1;$('year').textContent='';el($('year'),'option',r.date.slice(0,4));draw();
 };
 $('cur').onchange=()=>{cur=$('cur').value;store();draw()};

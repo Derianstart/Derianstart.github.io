@@ -102,7 +102,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <script src="derian.js"></script>
 <script>if(!TOKEN)location.replace('account.html')</script>
 <main>
-<p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a> · <a href="ai.html">Ask AI</a></p>
+<p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a> · <a href="ai.html">Ask AI</a> · <a href="market.html">Market</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><h1>Order Lock</h1><p>Don’t start the work until the deal is locked.</p></header>
 <p><a href="#quotes">Quotes</a> · <a href="#locked">Locked</a> · <a href="#shelf">Waiting shelf</a></p>
 <h2>New quote</h2>
@@ -144,6 +144,7 @@ $('close').onclick=()=>{$('sheet').hidden=true};
 function sale(o,amount,note){let l=[];try{l=JSON.parse(localStorage.getItem('ledger'))||[]}catch(e){}l.push({type:'in',date:day(),item:o.item+note,qty:1,price:amount});localStorage.setItem('ledger',JSON.stringify(l))}
 function el(p,tag,text){const e=document.createElement(tag);e.textContent=text||'';p.append(e);return e}
 function btn(p,text,fn,sure){let n=0;const b=el(p,'button',text);b.onclick=()=>{if(sure&&!n++){b.textContent='Tap again: '+sure;return}fn()}}
+function thanks(o){send('Thank you, '+o.name+'! We have received your payment for '+o.item+'. We appreciate your business.')}
 function draw(){
   ['q','l','s','d'].forEach(i=>$(i).textContent='');
   let tied=0,owed=0;
@@ -154,7 +155,9 @@ function draw(){
     const drop=()=>{orders.splice(orders.indexOf(o),1);store()};
     if(o.stage=='quote'){
       if(o.valid&&o.valid<day()){el(c,'p','Expired. Check today’s costs before you accept.').className='out';btn(c,'Renew',()=>{['name','item','price','cost','dep','rule'].forEach(k=>$(k).value=o[k]);$('valid').value=$('due').value='';drop();scrollTo(0,0)})}
-      else{btn(c,'Send terms',()=>send('Hello '+o.name+', your order: '+o.item+'. Price '+money(o.price)+', deposit '+money(o.dep)+', balance '+money(o.price-o.dep)+'.'+(o.due?' Date: '+o.due+'.':'')+(o.valid?' Quote valid until '+o.valid+'.':'')+' '+o.rule+' Reply I AGREE to confirm.'));
+      else{btn(c,'Send terms',async()=>{if(!o.lid){const r=await api({action:'link',...o,cur});if(r.id){o.lid=r.id;store()}}
+          send('Hello '+o.name+', your order: '+o.item+'. Price '+money(o.price)+', deposit '+money(o.dep)+', balance '+money(o.price-o.dep)+'.'+(o.due?' Date: '+o.due+'.':'')+(o.valid?' Quote valid until '+o.valid+'.':'')+' '+o.rule+(o.lid?' View and agree: https://derianstart.github.io/market.html?order='+o.lid:' Reply I AGREE to confirm.'))});
+        if(o.lid)btn(c,'Has the buyer agreed?',async()=>{const r=await api({action:'view',id:o.lid});alert(r.error||(r.order.agreed?'Yes, on '+r.order.agreed+'. Now check your bank.':'Not yet.'))});
         btn(c,'Agreed and deposit seen in my bank',()=>{o.stage='locked';store()},'money is in my bank')}
       btn(c,'Delete',drop,'delete')
     }
@@ -163,9 +166,9 @@ function draw(){
     if(o.stage=='ready'){const days=Math.round((new Date(day())-new Date(o.ready))/864e5);tied+=o.cost;owed+=o.price-o.dep;
       el(c,'p','Waiting '+days+' day(s). Your materials: '+money(o.cost)).className='out';
       btn(c,'Send reminder',()=>send('Hello '+o.name+', your '+o.item+' is ready. Balance to pay: '+money(o.price-o.dep)+'. When can you collect it?'));
-      btn(c,'Paid in full, seen in my bank',()=>{sale(o,o.price,' (order)');o.stage='done';store()},'all money received');
+      btn(c,'Paid in full, seen in my bank',()=>{sale(o,o.price,' (order)');o.stage='done';store();thanks(o)},'all money received');
       btn(c,'Buyer gone, I kept the deposit',()=>{if(o.dep>0)sale(o,o.dep,' (kept deposit)');drop()},'close order')}
-    if(o.stage=='done'){el(c,'p','Paid and added to your ledger.').className='in';btn(c,'Remove',drop,'remove')}
+    if(o.stage=='done'){el(c,'p','Paid and added to your ledger.').className='in';btn(c,'Send thank you',()=>thanks(o));btn(c,'Remove',drop,'remove')}
   });
   $('tied').textContent='Materials stuck: '+money(tied)+' · Balances owed: '+money(owed);
 }
