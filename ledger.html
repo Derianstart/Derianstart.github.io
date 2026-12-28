@@ -90,7 +90,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <script src="derian.js"></script>
 <script>if(!TOKEN)location.replace('account.html')</script>
 <main>
-<p><a href="index.html">← Derian home</a> · <a href="account.html">My profile</a> · <a href="ai.html">Ask Derian AI</a></p>
+<p><a href="index.html">← Derian home</a> · <a href="account.html">My profile</a> · <a href="ai.html">Ask Derian AI</a> · <a href="orders.html">Orders</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><strong>Derian</strong><h1>Your ledger</h1></header>
 <p><a href="#debts">Debts</a> · <a href="#chart-h">See chart</a> · <a href="#statement">See statement</a></p>
 <label>Currency <select id="cur"><option>$</option><option>£</option><option>€</option><option>₦</option></select></label>
@@ -219,7 +219,7 @@ $('add').onclick=async()=>{
 };
 $('cur').onchange=()=>{cur=$('cur').value;store();draw()};
 $('year').onchange=draw;
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({records:data,debts})],{type:'application/json'}));a.download='derian-backup.json';a.click()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({records:data,debts,orders:JSON.parse(localStorage.getItem('orders')||'[]')})],{type:'application/json'}));a.download='derian-backup.json';a.click()};
 function statement(){
   const y=$('year').value;let bal=0;
   return{y,rows:data.filter(r=>r.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{const t=r.qty*r.price,i=r.type=='in';bal+=i?t:-t;return{parts:r.parts,date:r.date,item:r.item,qty:r.qty,in:i?t:0,out:i?0:t,bal}})};
@@ -258,6 +258,7 @@ $('pdf').onclick=async()=>{
 $('load').onchange=async e=>{
   try{const f=JSON.parse(await e.target.files[0].text()),d=Array.isArray(f)?f:f.records,od=Array.isArray(f)?[]:f.debts||[];
     if(!od.every(x=>typeof x.n=='string'&&x.a>0))throw 0;
+    if(Array.isArray(f.orders)&&f.orders.length&&!localStorage.getItem('orders'))localStorage.setItem('orders',JSON.stringify(f.orders));
     const had=new Set(debts.map(x=>JSON.stringify(x)));debts.push(...od.filter(x=>!had.has(JSON.stringify(x))));
     if(!Array.isArray(d)||!d.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)&&typeof r.item=='string'&&(r.type=='in'||r.type=='out')&&r.qty>0&&r.price>0))throw 0;
     const have=new Set(data.map(r=>JSON.stringify(r)));data.push(...d.filter(r=>!have.has(JSON.stringify(r))));store();draw();$('msg').textContent='Backup restored.';
