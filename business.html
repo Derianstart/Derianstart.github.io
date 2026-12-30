@@ -98,51 +98,14 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <body>
 <main>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo">
-<strong>Derian Business</strong>
-<h1>Run your business from your phone.</h1></header>
-<p style="text-align:right"><a href="account.html">My account</a></p>
-<a class="cta" href="ledger.html">Sales and debts <span aria-hidden="true">→</span></a>
-<a class="cta" href="orders.html">Customer orders <span aria-hidden="true">→</span></a>
+<h1>Derian Business</h1>
+<p>What do you want to do?</p></header>
+<a class="cta" href="ai.html">Ask AI <span aria-hidden="true">→</span></a>
+<a class="cta" href="ledger.html#debts">Know your debts <span aria-hidden="true">→</span></a>
+<a class="cta" href="orders.html">See customer orders <span aria-hidden="true">→</span></a>
 <a class="cta" href="biz-market.html">Find customers <span aria-hidden="true">→</span></a>
-<a class="cta" href="ai.html">Ask Derian AI <span aria-hidden="true">→</span></a>
-<h2>Customer care</h2>
-<label for="what">Your name</label>
-<input id="what" placeholder="Your name">
-<label for="where">How can we help?</label>
-<textarea id="where" rows="3" placeholder="Ask a question or report a problem"></textarea>
-<button id="join" aria-expanded="false" aria-controls="social">Send message</button>
-<nav class="social" id="social" aria-label="Choose where to send" hidden></nav>
-<p id="next" role="status"></p>
-<textarea id="out" rows="3" hidden readonly aria-label="Your message"></textarea>
+<p style="text-align:center"><a href="account.html">My account</a> · <a href="https://wa.me/2349021307961" target="_blank" rel="noopener">Get help</a></p>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/brands.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/fontawesome.min.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-// Fill these in: WhatsApp number with country code, digits only; handles without @
-const TIKTOK='grantham948',WHATSAPP='2349021307961',INSTAGRAM='derianstart',X='derianstart';
-const text=()=>'Hello Derian. '+($('what').value.trim()?'I am '+$('what').value.trim()+'. ':'')+$('where').value.trim();
-[['Instagram','instagram',INSTAGRAM,()=>'https://ig.me/m/'+INSTAGRAM],['WhatsApp','whatsapp',WHATSAPP,()=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(text())],['X','x-twitter',X,()=>'https://x.com/'+X],['TikTok','tiktok',TIKTOK,()=>'https://www.tiktok.com/@'+TIKTOK]].forEach(([name,icon,id,url],n)=>{
-  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name+(id?'':' (not set up yet)'));b.style.animationDelay=n*70+'ms';if(!id)b.className='off';
-  const i=document.createElement('i');i.className='fa-brands fa-'+icon;b.append(i);$('social').append(b);
-  b.onclick=()=>{
-    if(!id){$('next').textContent=name+' is not set up yet. Please choose another.';return}
-    $('out').value=text();$('out').hidden=false;
-    if(navigator.clipboard)navigator.clipboard.writeText(text()).catch(()=>{});
-    $('next').textContent=name=='WhatsApp'?'Opening WhatsApp…':'Paste your message in '+name+'. If it did not copy, copy it from the box below.';
-    window.open(url(),'_blank','noopener');
-  };
-});
-$('join').onclick=()=>{
-  if(!$('where').value.trim()){$('next').textContent='Type your message first.';return}
-  $('social').hidden=!$('social').hidden;$('join').setAttribute('aria-expanded',String(!$('social').hidden));
-  $('next').textContent=$('social').hidden?'':'Choose where to send it.';
-};
-</script>
-<script>
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}));
-document.querySelectorAll('h2,.card').forEach(h=>io.observe(h));
-</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fdfeb3998fdc4fd994602eeb05e3917f"}'></script><!-- End Cloudflare Web Analytics -->
 <nav class="bnav" aria-label="Business"><a href="business.html" aria-current="page">Home</a><a href="ledger.html">Ledger</a><a href="orders.html">Orders</a><a href="biz-market.html">Market</a><a href="ai.html">AI</a></nav>
 </body>
