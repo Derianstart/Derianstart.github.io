@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{if(!localStorage.getItem('token'))location.replace('account.html')}catch(e){}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ask Derian AI</title>
@@ -92,12 +94,13 @@ button:not(.go):not(#join):not(#add):not(.social button),input::file-selector-bu
 button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 18px #d9b44a80}
 .row button{font-size:.85rem!important;padding:.45rem .8rem!important}
 </style>
+<style>.bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.bnav a{flex:1;text-align:center;padding:.8rem 0;text-decoration:none}.bnav a[aria-current]{box-shadow:inset 0 3px var(--gold);font-weight:700}body{padding-bottom:4rem}@media print{.bnav{display:none}}</style>
 </head>
 <body>
 <script src="derian.js"></script>
 <script>if(!TOKEN)location.replace('account.html')</script>
 <main>
-<p><a href="index.html">← Home</a> · <a href="ledger.html">Ledger</a></p>
+<p><a href="business.html">← Home</a> · <a href="ledger.html">Ledger</a></p>
 <header class="hero"><img class="crest" src="derian-logo.png" alt="Derian logo"><h1>Ask Derian AI</h1><p>Questions about your sales and profit.</p></header>
 <label for="year">Year</label><select id="year"></select>
 <textarea id="q" rows="3" maxlength="300" placeholder="Why is my profit low?" aria-label="Your question"></textarea>
@@ -124,5 +127,6 @@ $('ask').onclick=async()=>{
 };
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fdfeb3998fdc4fd994602eeb05e3917f"}'></script><!-- End Cloudflare Web Analytics -->
+<nav class="bnav" aria-label="Business"><a href="business.html">Home</a><a href="ledger.html">Ledger</a><a href="orders.html">Orders</a><a href="biz-market.html">Market</a><a href="ai.html" aria-current="page">AI</a></nav>
 </body>
 </html>
