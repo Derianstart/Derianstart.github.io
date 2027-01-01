@@ -94,6 +94,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 textarea,input{box-sizing:border-box;width:100%}
 </style>
 <style>*,*::before,*::after{backdrop-filter:none!important}.hero *,.cta,.cta *,.crest{animation-iteration-count:1!important}</style>
+<style>.help{display:inline-block;vertical-align:top}.help summary{cursor:pointer;text-decoration:underline}.help div{display:flex;gap:.8rem;justify-content:center;margin-top:.8rem}.help a{display:flex;flex-direction:column;align-items:center;font-size:.8rem;text-decoration:none}.help img{box-sizing:content-box;background:#fff;border:1px solid #ccc;border-radius:50%;padding:10px}</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><i></i><img src="derian-logo.png" alt=""><b>Derian</b></div>
@@ -108,7 +109,7 @@ textarea,input{box-sizing:border-box;width:100%}
 <script>try{if(sessionStorage.getItem('sp'))document.getElementById('splash').remove();else sessionStorage.setItem('sp',1)}catch(e){}</script>
 
 <main>
-<p><a href="customer.html">← Home</a> · <a href="https://wa.me/2349021307961" target="_blank" rel="noopener">Get help</a></p>
+<p><a href="customer.html">← Home</a> · <details class="help"><summary>Get help</summary><div><a href="https://wa.me/2349021307961" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/whatsapp.svg" alt="" width="28" height="28">WhatsApp</a><a href="https://discord.gg/EMJSX5NyVb" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/discord.svg" alt="" width="28" height="28">Discord</a><a href="https://www.tiktok.com/@grantham948" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/tiktok.svg" alt="" width="28" height="28">TikTok</a><a href="https://x.com/derianstart" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/x.svg" alt="" width="28" height="28">X</a></div></details></p>
 <header class="hero"><h1>Derian</h1><p>Find a business or ask for what you need.</p></header>
 <p id="msg" role="status"></p>
 <div id="order"></div>
