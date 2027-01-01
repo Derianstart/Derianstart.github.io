@@ -9,7 +9,7 @@
 <link rel="icon" href="derian-logo.png">
 <link rel="apple-touch-icon" href="derian-logo.png">
 <meta name="claude:search" content="A simple ledger and profit calculator for small sellers. Record sales and expenses, then see yearly totals, monthly bar charts, best and worst months and top items. Records can be backed up and restored.">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
 <style>
 :root{color-scheme:light;--bg:#f7f9fd;--ink:#14235c;--line:#cdd8f0;--red:#b82a41;--green:#17704a;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1530;--ink:#e8edff;--line:#2b3766;--red:#ff7a8d;--green:#5fd6a0;--card:#19214a}}
@@ -88,6 +88,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 .row button{font-size:.85rem!important;padding:.45rem .8rem!important}
 </style>
 <style>.bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.bnav a{flex:1;text-align:center;padding:.8rem 0;text-decoration:none}.bnav a[aria-current]{box-shadow:inset 0 3px var(--gold);font-weight:700}body{padding-bottom:4rem}@media print{.bnav{display:none}}</style>
+<style>*,*::before,*::after{backdrop-filter:none!important}.hero *,.cta,.cta *,.crest{animation-iteration-count:1!important}</style>
 </head>
 <body>
 <script src="derian.js"></script>
@@ -134,7 +135,7 @@ button:not(.go):not(#join):not(#add):not(.social button):hover{box-shadow:0 6px 
 <button id="save">Download backup</button>
 <label>Restore from a backup <input id="load" type="file" accept=".json"></label>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
